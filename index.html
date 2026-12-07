@@ -174,7 +174,6 @@
 
     <!-- ==================== 2. STUDENT PORTAL ==================== -->
     <div id="screen-student" class="hidden pb-28">
-        <!-- Header -->
         <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-pink-100 px-4 py-3">
             <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
@@ -392,7 +391,6 @@
 
             <!-- ADMIN SEC 3: SETTINGS & ANNOUNCEMENT -->
             <section id="admin-sec-settings" class="hidden space-y-4">
-                <!-- Announcement Control -->
                 <div class="glass-card rounded-3xl p-5 space-y-4 border border-pink-100">
                     <div class="flex items-center justify-between">
                         <h3 class="font-extrabold text-sm sm:text-base text-slate-800 flex items-center gap-2">
@@ -428,7 +426,6 @@
                     </div>
                 </div>
 
-                <!-- Rate, Bank & Fee Config -->
                 <div class="glass-card rounded-3xl p-5 space-y-4">
                     <h3 class="font-extrabold text-sm sm:text-base text-slate-800 flex items-center gap-2">
                         <i class="fa-solid fa-sliders text-sky-500"></i> Cấu hình Tỷ giá, Ngân hàng & Phí dịch vụ
@@ -470,7 +467,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                         <div>
                             <label class="block text-xs font-bold text-slate-600 mb-1">Cloudinary Cloud Name (Tùy chọn)</label>
-                            <input type="text" id="set-cloud-name" placeholder="Để trống sẽ tự nén ảnh thông minh" class="input-soft w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold">
+                            <input type="text" id="set-cloud-name" placeholder="Để trống sẽ tự nén ảnh HD thông minh" class="input-soft w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-600 mb-1">Cloudinary Upload Preset (Unsigned)</label>
@@ -494,7 +491,6 @@
     </div>
 
     <!-- ==================== 4. MODALS ==================== -->
-    <!-- Checkout & Upload Bill Modal -->
     <div id="modal-checkout" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-[2rem] max-w-lg w-full p-6 shadow-2xl space-y-4 my-auto">
             <div class="flex items-center justify-between">
@@ -549,7 +545,6 @@
         </div>
     </div>
 
-    <!-- Change Warehouse Modal -->
     <div id="modal-warehouse" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <h3 class="font-extrabold text-base text-slate-800">Cập nhật địa chỉ kho nhận hàng</h3>
@@ -562,7 +557,6 @@
         </div>
     </div>
 
-    <!-- Install PWA Help Modal -->
     <div id="modal-install-help" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeInstallHelpModal()">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-3" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between">
@@ -570,13 +564,12 @@
                 <button onclick="closeInstallHelpModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
-                <p class="p-3 rounded-2xl bg-pink-50 border border-pink-100"><b>Trên iPhone (Safari):</b> Bấm nút <b>Chia sẻ</b> (biểu tượng ô vuông có mũi tên hướng lên ở dưới cùng) $\rightarrow$ chọn <b>Thêm vào MH chính (Add to Home Screen)</b>.</p>
-                <p class="p-3 rounded-2xl bg-sky-50 border border-sky-100"><b>Trên Android (Chrome):</b> Bấm dấu <b>3 chấm</b> góc trên bên phải $\rightarrow$ chọn <b>Thêm vào màn hình chính</b>.</p>
+                <p class="p-3 rounded-2xl bg-pink-50 border border-pink-100"><b>Trên iPhone (Safari):</b> Bấm nút <b>Chia sẻ</b> (biểu tượng ô vuông có mũi tên hướng lên ở dưới cùng) &rarr; chọn <b>Thêm vào MH chính (Add to Home Screen)</b>.</p>
+                <p class="p-3 rounded-2xl bg-sky-50 border border-sky-100"><b>Trên Android (Chrome):</b> Bấm dấu <b>3 chấm</b> góc trên bên phải &rarr; chọn <b>Thêm vào màn hình chính</b>.</p>
             </div>
         </div>
     </div>
 
-    <!-- Custom Confirm Modal -->
     <div id="modal-custom-confirm" class="fixed inset-0 z-[90] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
             <div class="flex items-center gap-3">
@@ -593,7 +586,6 @@
         </div>
     </div>
 
-    <!-- Custom Prompt Modal (Hỏi chủ shop) -->
     <div id="modal-custom-prompt" class="fixed inset-0 z-[90] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <h3 id="custom-prompt-title" class="font-extrabold text-base text-slate-800">Gửi câu hỏi / Ghi chú cho chủ shop</h3>
@@ -615,70 +607,87 @@
             DRAFT: 'orderho_draft_v7'
         };
 
+        const DEFAULT_SETTINGS = {
+            rate: 3985,
+            bankName: 'MB',
+            bankAcc: '0123456789',
+            bankOwner: 'CHU SHOP ORDERHO',
+            fee1to5: 15000,
+            fee6to10: 25000,
+            feeOver10: 35000,
+            cloudName: '',
+            cloudPreset: '',
+            announcementActive: false,
+            announcementTitle: '',
+            announcementType: 'pink',
+            announcementContent: '',
+            guideText: '1. Nhập đầy đủ link sản phẩm, phân loại, số lượng và đơn giá Tệ (¥).\n2. Kiểm tra tổng tiền hàng + phí dịch vụ và chuyển khoản 1 lần kèm ảnh Bill.\n3. Theo dõi mã vận đơn (MVD) cập nhật trực tiếp tại mục Đơn đang xử lý.'
+        };
+
+        const state = {
+            settings: { ...DEFAULT_SETTINGS },
+            students: {},
+            batches: [],
+            session: null,
+            draftLinks: [],
+            currentBillUrl: '',
+            studentOrderFilter: 'ALL',
+            adminOrderFilter: 'ALL'
+        };
+
         // --- INDEXEDDB BỀN VỮNG (KHÔNG BỊ TRÌNH DUYỆT XÓA KHI THOÁT APP / ĐẦY BỘ NHỚ) ---
         const IDB_NAME = 'orderho_persistent_db_v1';
         const IDB_STORE = 'kv_store';
 
-        function idbSet(key, val) {
+        function openPersistentDB() {
             return new Promise((resolve) => {
-                try {
-                    const req = indexedDB.open(IDB_NAME, 1);
-                    req.onupgradeneeded = (e) => {
-                        const db = e.target.result;
-                        if (!db.objectStoreNames.contains(IDB_STORE)) {
-                            db.createObjectStore(IDB_STORE);
-                        }
-                    };
-                    req.onsuccess = (e) => {
-                        const db = e.target.result;
-                        const tx = db.transaction(IDB_STORE, 'readwrite');
-                        tx.objectStore(IDB_STORE).put(val, key);
-                        tx.oncomplete = () => resolve(true);
-                        tx.onerror = () => resolve(false);
-                    };
-                    req.onerror = () => resolve(false);
-                } catch (e) { resolve(false); }
+                if (!window.indexedDB) return resolve(null);
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE);
+                    }
+                };
+                req.onsuccess = (e) => resolve(e.target.result);
+                req.onerror = () => resolve(null);
             });
         }
 
-        function idbGet(key) {
-            return new Promise((resolve) => {
-                try {
-                    const req = indexedDB.open(IDB_NAME, 1);
-                    req.onupgradeneeded = (e) => {
-                        const db = e.target.result;
-                        if (!db.objectStoreNames.contains(IDB_STORE)) {
-                            db.createObjectStore(IDB_STORE);
-                        }
-                    };
-                    req.onsuccess = (e) => {
-                        const db = e.target.result;
-                        const tx = db.transaction(IDB_STORE, 'readonly');
-                        const getReq = tx.objectStore(IDB_STORE).get(key);
-                        getReq.onsuccess = () => resolve(getReq.result ?? null);
-                        getReq.onerror = () => resolve(null);
-                    };
+        async function idbSet(key, val) {
+            try {
+                const db = await openPersistentDB();
+                if (!db) return;
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).put(val, key);
+            } catch (e) {}
+        }
+
+        async function idbGet(key) {
+            try {
+                const db = await openPersistentDB();
+                if (!db) return null;
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get(key);
+                    req.onsuccess = () => resolve(req.result ?? null);
                     req.onerror = () => resolve(null);
-                } catch (e) { resolve(null); }
-            });
+                });
+            } catch (e) {
+                return null;
+            }
         }
 
-        function idbDel(key) {
-            return new Promise((resolve) => {
-                try {
-                    const req = indexedDB.open(IDB_NAME, 1);
-                    req.onsuccess = (e) => {
-                        const db = e.target.result;
-                        const tx = db.transaction(IDB_STORE, 'readwrite');
-                        tx.objectStore(IDB_STORE).delete(key);
-                        tx.oncomplete = () => resolve(true);
-                    };
-                    req.onerror = () => resolve(false);
-                } catch (e) { resolve(false); }
-            });
+        async function idbDel(key) {
+            try {
+                const db = await openPersistentDB();
+                if (!db) return;
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).delete(key);
+            } catch (e) {}
         }
 
-        // Lưu phiên đăng nhập đa tầng (localStorage + Cookie 365 ngày + IndexedDB) -> Không bao giờ văng acc
+        // --- SESSION PERSISTENCE (3 LỚP: INDEXEDDB + LOCALSTORAGE + COOKIE 365 NGÀY) ---
         window.persistSession = function(sessionObj) {
             try {
                 localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(sessionObj));
@@ -706,16 +715,16 @@
             return null;
         };
 
-        window.loadPersistedSessionAsync = async function() {
-            const syncSess = window.loadPersistedSession();
+        async function loadPersistedSessionAsync() {
+            const syncSess = loadPersistedSession();
             if (syncSess) return syncSess;
             const idbSess = await idbGet(STORAGE_KEYS.SESSION);
             if (idbSess) {
-                window.persistSession(idbSess);
+                persistSession(idbSess);
                 return idbSess;
             }
             return null;
-        };
+        }
 
         window.clearPersistedSession = function() {
             try { localStorage.removeItem(STORAGE_KEYS.SESSION); } catch (e) {}
@@ -723,9 +732,13 @@
             idbDel(STORAGE_KEYS.SESSION);
         };
 
-        // Tự động lưu bản nháp đang tạo để thoát trình duyệt không mất link/ảnh
+        // Tự động lưu bản nháp đơn hàng đang tạo vào IndexedDB để không mất dữ liệu
+        let draftSaveTimer = null;
         function persistDraftLinks() {
-            idbSet(STORAGE_KEYS.DRAFT, state.draftLinks);
+            clearTimeout(draftSaveTimer);
+            draftSaveTimer = setTimeout(() => {
+                idbSet(STORAGE_KEYS.DRAFT, state.draftLinks);
+            }, 400);
         }
 
         async function restoreDraftLinks() {
@@ -735,10 +748,312 @@
             }
         }
 
+        // --- HELPER & UI UTILITIES ---
+        function formatNumber(num) {
+            return Math.round(Number(num) || 0).toLocaleString('vi-VN');
+        }
+
+        function getNowFormatted() {
+            const d = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-500',
+                info: 'bg-slate-800 text-white border-slate-700'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs font-bold flex items-center gap-2.5 transition-all duration-300 ${colors[type] || colors.info}`;
+            el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span class="flex-1">${message}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(8px)';
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        function openLightbox(src, caption = '') {
+            if (!src) return;
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-caption').textContent = caption;
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox-modal').classList.add('hidden');
+        }
+
+        function openInstallHelpModal() {
+            document.getElementById('modal-install-help').classList.remove('hidden');
+        }
+
+        function closeInstallHelpModal() {
+            document.getElementById('modal-install-help').classList.add('hidden');
+        }
+
+        function showCustomConfirm(message) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('modal-custom-confirm');
+                document.getElementById('custom-confirm-message').textContent = message;
+                modal.classList.remove('hidden');
+                const okBtn = document.getElementById('custom-confirm-ok');
+                const cancelBtn = document.getElementById('custom-confirm-cancel');
+                const cleanup = (res) => {
+                    modal.classList.add('hidden');
+                    okBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                    resolve(res);
+                };
+                okBtn.onclick = () => cleanup(true);
+                cancelBtn.onclick = () => cleanup(false);
+            });
+        }
+
+        function showCustomPrompt(title, defaultValue = '') {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('modal-custom-prompt');
+                const input = document.getElementById('custom-prompt-input');
+                document.getElementById('custom-prompt-title').textContent = title;
+                input.value = defaultValue;
+                modal.classList.remove('hidden');
+                setTimeout(() => input.focus(), 50);
+                const okBtn = document.getElementById('custom-prompt-ok');
+                const cancelBtn = document.getElementById('custom-prompt-cancel');
+                const cleanup = (res) => {
+                    modal.classList.add('hidden');
+                    okBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                    resolve(res);
+                };
+                okBtn.onclick = () => cleanup(input.value);
+                cancelBtn.onclick = () => cleanup(null);
+            });
+        }
+
+        function showScreen(name) {
+            ['login', 'student', 'admin'].forEach(s => {
+                const el = document.getElementById(`screen-${s}`);
+                if (el) el.classList.toggle('hidden', s !== name);
+            });
+        }
+
+        function switchLoginRole(role) {
+            const isStudent = role === 'student';
+            document.getElementById('form-student-login').classList.toggle('hidden', !isStudent);
+            document.getElementById('form-admin-login').classList.toggle('hidden', isStudent);
+            document.getElementById('tab-role-student').className = isStudent
+                ? 'py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-pink-600 shadow-sm flex items-center justify-center gap-1.5 transition-all'
+                : 'py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-500 hover:text-pink-600 flex items-center justify-center gap-1.5 transition-all';
+            document.getElementById('tab-role-admin').className = !isStudent
+                ? 'py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-sky-600 shadow-sm flex items-center justify-center gap-1.5 transition-all'
+                : 'py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-500 hover:text-amber-600 flex items-center justify-center gap-1.5 transition-all';
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('admin-user').value.trim();
+            const pass = document.getElementById('admin-pass').value.trim();
+            if (user === 'admin' && (pass === 'adminrich' || pass === 'orderho@2025')) {
+                state.session = { role: 'admin', name: 'Admin Cấp 1' };
+                persistSession(state.session);
+                showToast('Chào mừng Admin Cấp 1!', 'success');
+                routeBySession();
+            } else {
+                showToast('Sai tài khoản hoặc mật khẩu Admin!', 'error');
+            }
+        }
+
+        function loadAllFromStorage() {
+            try {
+                const s = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+                if (s) state.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(s) };
+            } catch (e) {}
+            try {
+                const st = localStorage.getItem(STORAGE_KEYS.STUDENTS);
+                if (st) state.students = JSON.parse(st) || {};
+            } catch (e) {}
+            try {
+                const b = localStorage.getItem(STORAGE_KEYS.BATCHES);
+                if (b) state.batches = JSON.parse(b) || [];
+            } catch (e) {}
+        }
+
+        window.saveAllToStorage = function() {
+            try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings)); } catch (e) {}
+            try { localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(state.students)); } catch (e) {}
+            try {
+                const lightBatches = state.batches.slice(0, 20).map(b => ({
+                    ...b,
+                    billImage: (b.billImage && b.billImage.length < 50000) ? b.billImage : '',
+                    links: (b.links || []).map(l => ({
+                        ...l,
+                        productImage: (l.productImage && l.productImage.length < 50000) ? l.productImage : '',
+                        variants: (l.variants || []).map(v => ({
+                            ...v,
+                            image: (v.image && v.image.length < 50000) ? v.image : ''
+                        }))
+                    }))
+                }));
+                localStorage.setItem(STORAGE_KEYS.BATCHES, JSON.stringify(lightBatches));
+            } catch (e) {}
+            if (typeof window.syncSettingsAndStudentsToCloud === 'function') {
+                window.syncSettingsAndStudentsToCloud();
+            }
+        };
+
+        function purgeExpiredCompletedLinks() {
+            const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+            const now = Date.now();
+            state.batches.forEach(b => {
+                if (Array.isArray(b.links)) {
+                    b.links = b.links.filter(l => {
+                        if (l.status === 'DA_DEN_KHO' && l.arrivedAtTimestamp && (now - l.arrivedAtTimestamp > thirtyDaysMs)) {
+                            return false;
+                        }
+                        return true;
+                    });
+                }
+            });
+            state.batches = state.batches.filter(b => Array.isArray(b.links) && b.links.length > 0);
+        }
+
         function logout() {
             state.session = null;
             clearPersistedSession();
             showScreen('login');
+        }
+
+        window.initApp = async function() {
+            loadAllFromStorage();
+            purgeExpiredCompletedLinks();
+            saveAllToStorage();
+
+            const savedSession = await loadPersistedSessionAsync();
+            if (savedSession) {
+                state.session = savedSession;
+                persistSession(savedSession);
+                await restoreDraftLinks();
+                routeBySession();
+            } else {
+                showScreen('login');
+            }
+        };
+
+        window.routeBySession = function() {
+            if (!state.session) {
+                showScreen('login');
+                return;
+            }
+            if (state.session.role === 'admin') {
+                showScreen('admin');
+                renderAdminPortal();
+            } else if (state.session.role === 'student') {
+                const stu = state.students[state.session.phone];
+                if (!stu && window.studentsCloudSynced && Object.keys(state.students).length > 0) {
+                    logout();
+                    return;
+                }
+                showScreen('student');
+                if (stu) {
+                    renderStudentPortal();
+                } else {
+                    document.getElementById('student-header-info').textContent = `${state.session.name || 'Học viên'} • ${state.session.phone}`;
+                    if (state.draftLinks.length === 0) state.draftLinks = [createEmptyLinkObj()];
+                    renderDraftLinks();
+                }
+            } else {
+                showScreen('login');
+            }
+        };
+
+        function handleStudentLogin(e) {
+            e.preventDefault();
+            const phone = document.getElementById('login-student-phone').value.trim();
+            const pass = document.getElementById('login-student-pass').value.trim();
+
+            const student = state.students[phone];
+            if (!student) {
+                showToast('SĐT này chưa được Admin cấp tài khoản! Vui lòng liên hệ chủ shop.', 'error');
+                return;
+            }
+            if (student.password !== pass) {
+                showToast('Mật khẩu chưa chính xác!', 'error');
+                return;
+            }
+
+            state.session = { role: 'student', phone: phone, name: student.name };
+            persistSession(state.session);
+            showToast(`Chào mừng ${student.name} đến với orderho!`, 'success');
+            routeBySession();
+        }
+
+        // --- IMAGE UPLOAD & COMPRESSION (HD RÕ NÉT, KHÔNG VỠ ẢNH) ---
+        function compressImageToDataURL(file, maxDim = 1080, quality = 0.84) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => resolve(e.target.result);
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function uploadImageHighRes(file, maxDim = 1080) {
+            if (!file) return null;
+            const cloudName = (state.settings.cloudName || '').trim();
+            const uploadPreset = (state.settings.cloudPreset || '').trim();
+
+            if (cloudName && uploadPreset) {
+                try {
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    formData.append('upload_preset', uploadPreset);
+                    const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const data = await res.json();
+                    if (data.secure_url) return data.secure_url;
+                } catch (err) {
+                    console.warn('Cloudinary upload fallback to local HD compress:', err);
+                }
+            }
+            return await compressImageToDataURL(file, maxDim, 0.84);
         }
 
         // --- STUDENT PORTAL LOGIC ---
@@ -849,6 +1164,7 @@
                 return;
             }
             state.draftLinks.push(createEmptyLinkObj());
+            persistDraftLinks();
             renderDraftLinks();
         }
 
@@ -858,33 +1174,38 @@
                 return;
             }
             state.draftLinks.splice(idx, 1);
+            persistDraftLinks();
             renderDraftLinks();
         }
 
         function addDraftVariant(linkIdx) {
             state.draftLinks[linkIdx].variants.push(createEmptyVariantObj());
+            persistDraftLinks();
             renderDraftLinks();
         }
 
         function removeDraftVariant(linkIdx, varIdx) {
             if (state.draftLinks[linkIdx].variants.length <= 1) return;
             state.draftLinks[linkIdx].variants.splice(varIdx, 1);
+            persistDraftLinks();
             renderDraftLinks();
         }
 
         function updateDraftField(linkIdx, field, val) {
             state.draftLinks[linkIdx][field] = val;
+            persistDraftLinks();
         }
 
         function updateVariantField(linkIdx, varIdx, field, val) {
             state.draftLinks[linkIdx].variants[varIdx][field] = val;
+            persistDraftLinks();
             updateCheckoutSummary();
         }
 
         async function handleDraftImageUpload(event, linkIdx, varIdx = null) {
             const file = event.target.files[0];
             if (!file) return;
-            const imageUrl = await uploadImageHighRes(file, varIdx === null ? 480 : 360);
+            const imageUrl = await uploadImageHighRes(file, varIdx === null ? 1080 : 800);
             if (!imageUrl) return;
 
             if (varIdx === null) {
@@ -892,6 +1213,7 @@
             } else {
                 state.draftLinks[linkIdx].variants[varIdx].image = imageUrl;
             }
+            persistDraftLinks();
             renderDraftLinks();
         }
 
@@ -1026,7 +1348,7 @@
                 }
             }
 
-            const student = state.students[state.session.phone];
+            const student = state.students[state.session.phone] || { phone: state.session.phone };
             const { linkCount, totalRmb, goodsVnd, serviceFee, totalVnd } = calculateDraftTotals();
             const transferNote = `ORDERHO ${student.phone}`;
 
@@ -1058,7 +1380,7 @@
         async function handleBillFileChange(event) {
             const file = event.target.files[0];
             if (!file) return;
-            const uploadedUrl = await uploadImageHighRes(file, 720);
+            const uploadedUrl = await uploadImageHighRes(file, 1080);
             if (!uploadedUrl) return;
 
             state.currentBillUrl = uploadedUrl;
@@ -1077,11 +1399,15 @@
             const btn = document.getElementById('btn-submit-batch');
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Đang gửi yêu cầu...';
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Đang tải ảnh & gửi...';
             }
 
             try {
-                const student = state.students[state.session.phone];
+                const student = state.students[state.session.phone] || {
+                    phone: state.session.phone,
+                    name: state.session.name || 'Học viên',
+                    warehouse: 'Kho mặc định'
+                };
                 const { totalRmb, goodsVnd, serviceFee, totalVnd } = calculateDraftTotals();
                 const now = new Date();
                 const timeStr = getNowFormatted();
@@ -1141,6 +1467,7 @@
                 saveAllToStorage();
 
                 state.draftLinks = [createEmptyLinkObj()];
+                idbDel(STORAGE_KEYS.DRAFT);
                 document.getElementById('batch-note-input').value = '';
                 closeCheckoutModal();
                 showToast(`Đã gửi thành công yêu cầu ${newBatch.id} (${newBatch.links.length} link)!`, 'success');
@@ -1609,6 +1936,7 @@
             renderAdminStudentsList();
             showToast('Đã cập nhật quyền miễn phí dịch vụ!', 'success');
         }
+
         async function deleteStudentAccount(phone) {
             const confirmed = await showCustomConfirm(`Xóa tài khoản học viên ${state.students[phone]?.name} (${phone})?`);
             if (!confirmed) return;
@@ -1741,350 +2069,6 @@
         const studentsDocRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'orderho_store', 'students');
         const batchesColRef = collection(fbDb, 'artifacts', appId, 'public', 'data', 'orderho_batches');
         const batchLinksColRef = collection(fbDb, 'artifacts', appId, 'public', 'data', 'orderho_batch_links');
-
-        let cloudReady = false;
-        let isApplyingRemote = false;
-        let rawBatchDocs = [];
-        let rawLinkDocs = [];
-
-        window.saveSingleBatchToCloud = async function (batch) {
-            if (!batch || !batch.id) return;
-
-            const linksList = Array.isArray(batch.links) ? batch.links : [];
-            const headerOnly = {
-                ...batch,
-                isChunked: true,
-                linkIds: linksList.map(l => l.id),
-                links: []
-            };
-
-            const batchDocRef = doc(batchesColRef, batch.id);
-            await setDoc(batchDocRef, {
-                payload: JSON.stringify(headerOnly),
-                createdAtTimestamp: batch.createdAtTimestamp || Date.now(),
-                updatedAt: Date.now()
-            });
-
-            const linkPromises = linksList.map((link, idx) => {
-                const linkDocRef = doc(batchLinksColRef, `${batch.id}__${link.id}`);
-                return setDoc(linkDocRef, {
-                    batchId: batch.id,
-                    linkId: link.id,
-                    orderIndex: idx,
-        window.saveAllToStorage = function() {
-            try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings)); } catch (e) {}
-            try { localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(state.students)); } catch (e) {}
-            // Chỉ cache phần rút gọn vào localStorage để không bao giờ bị lỗi QuotaExceededError khi có hàng trăm ảnh nét
-            try {
-                const lightBatches = state.batches.slice(0, 20).map(b => ({
-                    ...b,
-                    billImage: (b.billImage && b.billImage.length < 50000) ? b.billImage : '',
-                    links: (b.links || []).map(l => ({
-                        ...l,
-                        productImage: (l.productImage && l.productImage.length < 50000) ? l.productImage : '',
-                        variants: (l.variants || []).map(v => ({
-                            ...v,
-                            image: (v.image && v.image.length < 50000) ? v.image : ''
-                        }))
-                    }))
-                }));
-                localStorage.setItem(STORAGE_KEYS.BATCHES, JSON.stringify(lightBatches));
-            } catch (e) {}
-        };
-        window.initApp = async function() {
-            loadAllFromStorage();
-            applyLoginBackground();
-            purgeExpiredCompletedLinks();
-            saveAllToStorage();
-
-            const savedSession = await loadPersistedSessionAsync();
-            if (savedSession) {
-                state.session = savedSession;
-                // Gia hạn lại cookie & storage mỗi lần mở lại app
-                persistSession(savedSession);
-                await restoreDraftLinks();
-                routeBySession();
-            } else {
-                showScreen('login');
-            }
-        };
-
-        // --- IMAGE UPLOAD & COMPRESSION (HD RÕ NÉT, KHÔNG VỠ ẢNH) ---
-        function compressImageToDataURL(file, maxDim = 1080, quality = 0.84) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        let w = img.width;
-                        let h = img.height;
-                        if (w > maxDim || h > maxDim) {
-                            if (w > h) {
-                                h = Math.round((h * maxDim) / w);
-                                w = maxDim;
-                            } else {
-                                w = Math.round((w * maxDim) / h);
-                                h = maxDim;
-                            }
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.imageSmoothingEnabled = true;
-                        ctx.imageSmoothingQuality = 'high';
-                        ctx.drawImage(img, 0, 0, w, h);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
-                    };
-                    img.onerror = () => resolve(e.target.result);
-                    img.src = e.target.result;
-                };
-                reader.onerror = () => resolve(null);
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function uploadImageHighRes(file, maxDim = 1080) {
-            if (!file) return null;
-            const cloudName = (state.settings.cloudName || '').trim();
-            const uploadPreset = (state.settings.cloudPreset || '').trim();
-
-            if (cloudName && uploadPreset) {
-                try {
-                    const formData = new FormData();
-                    formData.append('file', file);
-                    formData.append('upload_preset', uploadPreset);
-                    const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-                        method: 'POST',
-                        body: formData
-                    });
-                    const data = await res.json();
-                    if (data.secure_url) return data.secure_url;
-                } catch (err) {
-                    console.warn('Cloudinary upload fallback to local HD compress:', err);
-                }
-            }
-            return await compressImageToDataURL(file, maxDim, 0.84);
-        }
-        window.routeBySession = function() {
-            if (!state.session) {
-                showScreen('login');
-                return;
-            }
-            if (state.session.role === 'admin') {
-                showScreen('admin');
-                renderAdminPortal();
-            } else if (state.session.role === 'student') {
-                const stu = state.students[state.session.phone];
-                // Chỉ đăng xuất khi dữ liệu học viên đã đồng bộ xong từ Cloud mà tài khoản thực sự bị Admin xóa
-                if (!stu && window.studentsCloudSynced && Object.keys(state.students).length > 0) {
-                    logout();
-                    return;
-                }
-                showScreen('student');
-                if (stu) {
-                    renderStudentPortal();
-                } else {
-                    // Hiển thị tạm thông tin từ session trong lúc chờ Cloud tải dữ liệu học viên
-                    document.getElementById('student-header-info').textContent = `${state.session.name || 'Học viên'} • ${state.session.phone}`;
-                    if (state.draftLinks.length === 0) state.draftLinks = [createEmptyLinkObj()];
-                    renderDraftLinks();
-                }
-            } else {
-                showScreen('login');
-            }
-        };
-
-        function handleStudentLogin(e) {
-            e.preventDefault();
-            const phone = document.getElementById('login-student-phone').value.trim();
-            const pass = document.getElementById('login-student-pass').value.trim();
-
-            const student = state.students[phone];
-            if (!student) {
-                showToast('SĐT này chưa được Admin cấp tài khoản! Vui lòng liên hệ chủ shop.', 'error');
-                return;
-            }
-            if (student.password !== pass) {
-                showToast('Mật khẩu chưa chính xác!', 'error');
-                return;
-            }
-
-            state.session = { role: 'student', phone: phone, name: student.name };
-            persistSession(state.session);
-            showToast(`Chào mừng ${student.name} đến với orderho!`, 'success');
-            routeBySession();
-        }
-        // --- DRAFT ORDER BUILDER ---
-        function addDraftLink() {
-            if (state.draftLinks.length >= 30) {
-                showToast('Tối đa 30 link cho mỗi lần gửi yêu cầu!', 'error');
-                return;
-            }
-            state.draftLinks.push(createEmptyLinkObj());
-            persistDraftLinks();
-            renderDraftLinks();
-        }
-
-        function removeDraftLink(idx) {
-            if (state.draftLinks.length <= 1) {
-                showToast('Cần ít nhất 1 link sản phẩm!', 'error');
-                return;
-            }
-            state.draftLinks.splice(idx, 1);
-            persistDraftLinks();
-            renderDraftLinks();
-        }
-
-        function addDraftVariant(linkIdx) {
-            state.draftLinks[linkIdx].variants.push(createEmptyVariantObj());
-            persistDraftLinks();
-            renderDraftLinks();
-        }
-
-        function removeDraftVariant(linkIdx, varIdx) {
-            if (state.draftLinks[linkIdx].variants.length <= 1) return;
-            state.draftLinks[linkIdx].variants.splice(varIdx, 1);
-            persistDraftLinks();
-            renderDraftLinks();
-        }
-
-        function updateDraftField(linkIdx, field, val) {
-            state.draftLinks[linkIdx][field] = val;
-            persistDraftLinks();
-        }
-
-        function updateVariantField(linkIdx, varIdx, field, val) {
-            state.draftLinks[linkIdx].variants[varIdx][field] = val;
-            persistDraftLinks();
-            updateCheckoutSummary();
-        }
-
-        async function handleDraftImageUpload(event, linkIdx, varIdx = null) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const imageUrl = await uploadImageHighRes(file, varIdx === null ? 1080 : 800);
-            if (!imageUrl) return;
-
-            if (varIdx === null) {
-                state.draftLinks[linkIdx].productImage = imageUrl;
-            } else {
-                state.draftLinks[linkIdx].variants[varIdx].image = imageUrl;
-            }
-            persistDraftLinks();
-            renderDraftLinks();
-        }
-        async function handleBillFileChange(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const uploadedUrl = await uploadImageHighRes(file, 1080);
-            if (!uploadedUrl) return;
-
-            state.currentBillUrl = uploadedUrl;
-            const img = document.getElementById('bill-preview-img');
-            img.src = state.currentBillUrl;
-            img.classList.remove('hidden');
-            document.getElementById('bill-upload-placeholder').classList.add('hidden');
-        }
-
-        async function submitBatchOrder() {
-            if (!state.currentBillUrl) {
-                showToast('Bắt buộc tải lên 1 ảnh Bill chuyển khoản trước khi hoàn tất!', 'error');
-                return;
-            }
-
-            const btn = document.getElementById('btn-submit-batch');
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Đang tải ảnh & gửi...';
-            }
-
-            try {
-                const student = state.students[state.session.phone] || {
-                    phone: state.session.phone,
-                    name: state.session.name || 'Học viên',
-                    warehouse: 'Kho mặc định'
-                };
-                const { totalRmb, goodsVnd, serviceFee, totalVnd } = calculateDraftTotals();
-                const now = new Date();
-                const timeStr = getNowFormatted();
-
-                const isWarehouseChanged = Boolean(student.pendingChangeAlert);
-                const prevWarehouseSnap = isWarehouseChanged ? student.previousWarehouse : '';
-                const changedTimeSnap = isWarehouseChanged ? student.warehouseChangedAt : '';
-
-                if (isWarehouseChanged) {
-                    student.pendingChangeAlert = false;
-                }
-
-                const newBatch = {
-                    id: 'OH-' + now.getFullYear().toString().slice(-2) + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0') + '-' + Math.floor(100 + Math.random() * 900),
-                    studentPhone: student.phone,
-                    studentName: student.name,
-                    warehouseSnapshot: student.warehouse,
-                    warehouseChanged: isWarehouseChanged,
-                    previousWarehouseSnapshot: prevWarehouseSnap,
-                    warehouseChangedTime: changedTimeSnap,
-                    exchangeRate: state.settings.rate,
-                    totalRmb: totalRmb,
-                    goodsVnd: goodsVnd,
-                    serviceFee: serviceFee,
-                    isFreeService: serviceFee === 0,
-                    totalVnd: totalVnd,
-                    billImage: state.currentBillUrl,
-                    batchNote: document.getElementById('batch-note-input').value.trim(),
-                    createdAt: timeStr,
-                    createdAtTimestamp: Date.now(),
-                    links: state.draftLinks.map((l, idx) => {
-                        const prodImg = l.productImage || 'https://placehold.co/250x250/fce7f3/db2777?text=orderho';
-                        return {
-                            id: 'LNK-' + Date.now() + '-' + idx,
-                            url: l.url.trim(),
-                            productImage: prodImg,
-                            mvd: '',
-                            status: 'CHUA_DAT',
-                            arrivedAtTimestamp: null,
-                            question: '',
-                            adminReply: '',
-                            variants: l.variants.map((v, vIdx) => ({
-                                id: 'VAR-' + Date.now() + '-' + idx + '-' + vIdx,
-                                name: v.name.trim(),
-                                image: v.image || prodImg,
-                                qty: parseInt(v.qty, 10) || 1,
-                                priceRmb: parseFloat(v.priceRmb) || 0
-                            }))
-                        };
-                    })
-                };
-
-                state.batches.unshift(newBatch);
-                if (typeof window.saveSingleBatchToCloud === 'function') {
-                    await window.saveSingleBatchToCloud(newBatch);
-                }
-                saveAllToStorage();
-
-                state.draftLinks = [createEmptyLinkObj()];
-                idbDel(STORAGE_KEYS.DRAFT);
-                document.getElementById('batch-note-input').value = '';
-                closeCheckoutModal();
-                showToast(`Đã gửi thành công yêu cầu ${newBatch.id} (${newBatch.links.length} link)!`, 'success');
-                renderStudentPortal();
-                switchStudentSection('active');
-            } catch (err) {
-                console.error('Lỗi gửi yêu cầu:', err);
-                const errDetail = err?.code || err?.message || '';
-                showToast(`Lỗi gửi đơn (${errDetail ? errDetail.slice(0, 45) : 'kết nối'}), vui lòng thử lại!`, 'error');
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="fa-solid fa-check-circle mr-1.5"></i> Hoàn tất gửi yêu cầu';
-                }
-            }
-        }
-        const settingsDocRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'orderho_store', 'settings');
-        const studentsDocRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'orderho_store', 'students');
-        const batchesColRef = collection(fbDb, 'artifacts', appId, 'public', 'data', 'orderho_batches');
-        const batchLinksColRef = collection(fbDb, 'artifacts', appId, 'public', 'data', 'orderho_batch_links');
         const mediaColRef = collection(fbDb, 'artifacts', appId, 'public', 'data', 'orderho_media');
 
         let cloudReady = false;
@@ -2093,6 +2077,12 @@
         let rawBatchDocs = [];
         let rawLinkDocs = [];
         let mediaCacheMap = {};
+
+        window.syncSettingsAndStudentsToCloud = function () {
+            if (!cloudReady || isApplyingRemote) return;
+            setDoc(settingsDocRef, { payload: JSON.stringify(state.settings), updatedAt: Date.now() }).catch(() => {});
+            setDoc(studentsDocRef, { payload: JSON.stringify(state.students), updatedAt: Date.now() }).catch(() => {});
+        };
 
         // Tách riêng từng ảnh HD (DataURL) thành document media độc lập để không bao giờ chạm giới hạn 1MB Firestore dù gửi 30 link nhiều ảnh
         async function offloadDataUrlToMediaDoc(dataUrl, mediaKey) {
@@ -2179,6 +2169,25 @@
                 if (cleanupPromises.length > 0) await Promise.all(cleanupPromises);
             } catch (e) {}
         };
+
+        window.deleteSingleBatchFromCloud = async function (batchId) {
+            if (!batchId) return;
+            try {
+                await deleteDoc(doc(batchesColRef, batchId));
+                const existingSnap = await getDocs(batchLinksColRef);
+                const delPromises = [];
+                existingSnap.forEach((d) => {
+                    const data = d.data();
+                    if (data && data.batchId === batchId) {
+                        delPromises.push(deleteDoc(doc(batchLinksColRef, d.id)));
+                    }
+                });
+                if (delPromises.length > 0) await Promise.all(delPromises);
+            } catch (e) {
+                console.error('Lỗi xóa batch trên Cloud:', e);
+            }
+        };
+
         function rebuildBatchesFromCloudSnapshots() {
             isApplyingRemote = true;
             try {
@@ -2227,6 +2236,7 @@
                 isApplyingRemote = false;
             }
         }
+
         async function startFirebaseCloudSync() {
             if (typeof window.initApp === 'function') {
                 await window.initApp();
@@ -2251,7 +2261,6 @@
                         const remoteSettings = JSON.parse(snap.data().payload);
                         state.settings = { ...DEFAULT_SETTINGS, ...remoteSettings };
                         try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings)); } catch (e) {}
-                        applyLoginBackground();
                         if (state.session?.role === 'student') {
                             document.getElementById('student-rate-display').textContent = `1 ¥ = ${formatNumber(state.settings.rate)}đ`;
                             renderStudentAnnouncement();
