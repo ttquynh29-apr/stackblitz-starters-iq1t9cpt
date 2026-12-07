@@ -562,7 +562,7 @@
 
                 <div class="pt-2 flex gap-2.5">
                     <button onclick="closeCheckoutModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-2xl transition-colors">Quay lại</button>
-                    <button onclick="submitBatchOrder()" class="flex-[2] py-2.5 pastel-btn-primary font-bold text-sm rounded-2xl shadow-md transition-all">
+                    <button id="btn-submit-batch" onclick="submitBatchOrder()" class="flex-[2] py-2.5 pastel-btn-primary font-bold text-sm rounded-2xl shadow-md transition-all">
                         <i class="fa-solid fa-check-circle mr-1.5"></i> Hoàn tất gửi yêu cầu
                     </button>
                 </div>
@@ -1024,12 +1024,12 @@
             if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
         })();
 
-        // --- 1. CONSTANTS & STORAGE KEYS (CLEAN PRODUCTION V6) ---
+        // --- 1. CONSTANTS & STORAGE KEYS (CLEAN PRODUCTION V7) ---
         const STORAGE_KEYS = {
-            SETTINGS: 'orderho_settings_v6',
-            STUDENTS: 'orderho_students_v6',
-            BATCHES: 'orderho_batches_v6',
-            SESSION: 'orderho_session_v6'
+            SETTINGS: 'orderho_settings_v7',
+            STUDENTS: 'orderho_students_v7',
+            BATCHES: 'orderho_batches_v7',
+            SESSION: 'orderho_session_v7'
         };
 
         const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
@@ -1078,7 +1078,7 @@
             guideBlocks: JSON.parse(JSON.stringify(DEFAULT_GUIDE_BLOCKS))
         };
 
-        // Dữ liệu khởi tạo sạch 100% (không chứa học viên test hay đơn test)
+        // Dữ liệu khởi tạo sạch 100%
         const DEFAULT_STUDENTS = {};
         const DEFAULT_BATCHES = [];
 
@@ -1157,9 +1157,13 @@
         }
 
         function saveAllToStorage() {
-            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
-            localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(state.students));
-            localStorage.setItem(STORAGE_KEYS.BATCHES, JSON.stringify(state.batches));
+            try {
+                localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+                localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(state.students));
+                localStorage.setItem(STORAGE_KEYS.BATCHES, JSON.stringify(state.batches));
+            } catch (e) {
+                console.warn('Bộ nhớ đệm trình duyệt đầy, ưu tiên đồng bộ qua Cloud:', e);
+            }
         }
 
         // --- 3. SERVICE FEE CALCULATION LOGIC ---
@@ -1172,8 +1176,42 @@
             return Number(state.settings.fee20Plus || 30000);
         }
 
-        // --- 4. CLOUDINARY & HIGH-RES IMAGE UPLOAD HANDLER ---
-        async function uploadImageHighRes(file) {
+        // --- 4. CLOUDINARY & SMART AUTO-COMPRESS IMAGE HANDLER ---
+        function compressImageToDataURL(file, maxDimension = 900, quality = 0.72) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDimension || h > maxDimension) {
+                            if (w > h) {
+                                h = Math.round((h * maxDimension) / w);
+                                w = maxDimension;
+                            } else {
+                                w = Math.round((w * maxDimension) / h);
+                                h = maxDimension;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => resolve(e.target.result);
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => resolve('');
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function uploadImageHighRes(file, maxDim = 850) {
             if (!file) return '';
             const { cloudName, uploadPreset } = state.settings;
 
@@ -1197,15 +1235,11 @@
                     }
                 } catch (err) {
                     console.error('Cloudinary fallback:', err);
-                    showToast('Chuyển sang lưu ảnh gốc nội bộ!', 'info');
                 }
             }
 
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = (e) => resolve(e.target.result);
-                reader.readAsDataURL(file);
-            });
+            // Nén thông minh để hỗ trợ đơn 20-30 link mượt mà không vượt giới hạn dung lượng Cloud
+            return await compressImageToDataURL(file, maxDim, 0.72);
         }
 
         // --- 5. AUTHENTICATION ---
@@ -1545,7 +1579,7 @@
         async function handleDraftImageUpload(event, linkIdx, varIdx = null) {
             const file = event.target.files[0];
             if (!file) return;
-            const imageUrl = await uploadImageHighRes(file);
+            const imageUrl = await uploadImageHighRes(file, varIdx === null ? 700 : 500);
             if (!imageUrl) return;
 
             if (varIdx === null) {
@@ -1766,7 +1800,7 @@
         async function handleBillFileChange(event) {
             const file = event.target.files[0];
             if (!file) return;
-            const uploadedUrl = await uploadImageHighRes(file);
+            const uploadedUrl = await uploadImageHighRes(file, 950);
             if (!uploadedUrl) return;
 
             state.currentBillUrl = uploadedUrl;
@@ -1776,70 +1810,93 @@
             document.getElementById('bill-upload-placeholder').classList.add('hidden');
         }
 
-        function submitBatchOrder() {
+        async function submitBatchOrder() {
             if (!state.currentBillUrl) {
                 showToast('Bắt buộc tải lên 1 ảnh Bill chuyển khoản trước khi hoàn tất!', 'error');
                 return;
             }
 
-            const student = state.students[state.session.phone];
-            const { totalRmb, goodsVnd, serviceFee, totalVnd } = calculateDraftTotals();
-            const now = new Date();
-            const timeStr = getNowFormatted();
-
-            const isWarehouseChanged = Boolean(student.pendingChangeAlert);
-            const prevWarehouseSnap = isWarehouseChanged ? student.previousWarehouse : '';
-            const changedTimeSnap = isWarehouseChanged ? student.warehouseChangedAt : '';
-
-            if (isWarehouseChanged) {
-                student.pendingChangeAlert = false;
+            const btn = document.getElementById('btn-submit-batch');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Đang gửi yêu cầu...';
             }
 
-            const newBatch = {
-                id: 'OH-' + now.getFullYear().toString().slice(-2) + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0') + '-' + Math.floor(10 + Math.random() * 90),
-                studentPhone: student.phone,
-                studentName: student.name,
-                warehouseSnapshot: student.warehouse,
-                warehouseChanged: isWarehouseChanged,
-                previousWarehouseSnapshot: prevWarehouseSnap,
-                warehouseChangedTime: changedTimeSnap,
-                exchangeRate: state.settings.rate,
-                totalRmb: totalRmb,
-                goodsVnd: goodsVnd,
-                serviceFee: serviceFee,
-                isFreeService: serviceFee === 0,
-                totalVnd: totalVnd,
-                billImage: state.currentBillUrl,
-                batchNote: document.getElementById('batch-note-input').value.trim(),
-                createdAt: timeStr,
-                links: state.draftLinks.map((l, idx) => ({
-                    id: 'LNK-' + Date.now() + '-' + idx,
-                    url: l.url.trim(),
-                    productImage: l.productImage || 'https://placehold.co/250x250/fce7f3/db2777?text=orderho',
-                    mvd: '',
-                    status: 'CHUA_DAT',
-                    arrivedAtTimestamp: null,
-                    question: '',
-                    adminReply: '',
-                    variants: l.variants.map((v, vIdx) => ({
-                        id: 'VAR-' + Date.now() + '-' + idx + '-' + vIdx,
-                        name: v.name.trim(),
-                        image: v.image || l.productImage || 'https://placehold.co/200x200/e0f2fe/0369a1?text=PL',
-                        qty: parseInt(v.qty, 10) || 1,
-                        priceRmb: parseFloat(v.priceRmb) || 0
-                    }))
-                }))
-            };
+            try {
+                const student = state.students[state.session.phone];
+                const { totalRmb, goodsVnd, serviceFee, totalVnd } = calculateDraftTotals();
+                const now = new Date();
+                const timeStr = getNowFormatted();
 
-            state.batches.unshift(newBatch);
-            saveAllToStorage();
+                const isWarehouseChanged = Boolean(student.pendingChangeAlert);
+                const prevWarehouseSnap = isWarehouseChanged ? student.previousWarehouse : '';
+                const changedTimeSnap = isWarehouseChanged ? student.warehouseChangedAt : '';
 
-            state.draftLinks = [createEmptyLinkObj()];
-            document.getElementById('batch-note-input').value = '';
-            closeCheckoutModal();
-            showToast(`Đã gửi thành công yêu cầu ${newBatch.id}!`, 'success');
-            renderStudentPortal();
-            switchStudentSection('active');
+                if (isWarehouseChanged) {
+                    student.pendingChangeAlert = false;
+                }
+
+                const newBatch = {
+                    id: 'OH-' + now.getFullYear().toString().slice(-2) + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0') + '-' + Math.floor(100 + Math.random() * 900),
+                    studentPhone: student.phone,
+                    studentName: student.name,
+                    warehouseSnapshot: student.warehouse,
+                    warehouseChanged: isWarehouseChanged,
+                    previousWarehouseSnapshot: prevWarehouseSnap,
+                    warehouseChangedTime: changedTimeSnap,
+                    exchangeRate: state.settings.rate,
+                    totalRmb: totalRmb,
+                    goodsVnd: goodsVnd,
+                    serviceFee: serviceFee,
+                    isFreeService: serviceFee === 0,
+                    totalVnd: totalVnd,
+                    billImage: state.currentBillUrl,
+                    batchNote: document.getElementById('batch-note-input').value.trim(),
+                    createdAt: timeStr,
+                    createdAtTimestamp: Date.now(),
+                    links: state.draftLinks.map((l, idx) => {
+                        const prodImg = l.productImage || 'https://placehold.co/250x250/fce7f3/db2777?text=orderho';
+                        return {
+                            id: 'LNK-' + Date.now() + '-' + idx,
+                            url: l.url.trim(),
+                            productImage: prodImg,
+                            mvd: '',
+                            status: 'CHUA_DAT',
+                            arrivedAtTimestamp: null,
+                            question: '',
+                            adminReply: '',
+                            variants: l.variants.map((v, vIdx) => ({
+                                id: 'VAR-' + Date.now() + '-' + idx + '-' + vIdx,
+                                name: v.name.trim(),
+                                image: v.image || prodImg,
+                                qty: parseInt(v.qty, 10) || 1,
+                                priceRmb: parseFloat(v.priceRmb) || 0
+                            }))
+                        };
+                    })
+                };
+
+                state.batches.unshift(newBatch);
+                if (typeof window.saveSingleBatchToCloud === 'function') {
+                    await window.saveSingleBatchToCloud(newBatch);
+                }
+                saveAllToStorage();
+
+                state.draftLinks = [createEmptyLinkObj()];
+                document.getElementById('batch-note-input').value = '';
+                closeCheckoutModal();
+                showToast(`Đã gửi thành công yêu cầu ${newBatch.id} (${newBatch.links.length} link)!`, 'success');
+                renderStudentPortal();
+                switchStudentSection('active');
+            } catch (err) {
+                console.error('Lỗi gửi yêu cầu:', err);
+                showToast('Có lỗi kết nối khi gửi đơn, vui lòng bấm gửi lại nhé!', 'error');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-check-circle mr-1.5"></i> Hoàn tất gửi yêu cầu';
+                }
+            }
         }
 
         // --- Student Cancel Unordered Link ---
@@ -1862,9 +1919,11 @@
             batch.links = batch.links.filter(l => l.id !== linkId);
             if (batch.links.length === 0) {
                 state.batches.splice(batchIdx, 1);
+                if (typeof window.deleteSingleBatchFromCloud === 'function') window.deleteSingleBatchFromCloud(batchId);
                 showToast(`Đã hủy toàn bộ yêu cầu ${batch.id}!`, 'info');
             } else {
                 recalculateBatchTotals(batch);
+                if (typeof window.saveSingleBatchToCloud === 'function') window.saveSingleBatchToCloud(batch);
                 showToast('Đã hủy link và cập nhật lại tổng tiền yêu cầu!', 'info');
             }
 
@@ -2052,6 +2111,7 @@
             if (link) {
                 link.question = q;
                 link.adminReply = '';
+                if (typeof window.saveSingleBatchToCloud === 'function') window.saveSingleBatchToCloud(batch);
                 saveAllToStorage();
                 showToast('Đã gửi câu hỏi tới Admin!', 'success');
                 closeAskModal();
@@ -2099,6 +2159,7 @@
                 return;
             }
             state.batches.splice(idx, 1);
+            if (typeof window.deleteSingleBatchFromCloud === 'function') window.deleteSingleBatchFromCloud(batchId);
             saveAllToStorage();
             showToast(`Đã xóa yêu cầu ${batchId}!`, 'info');
             renderAdminOrders();
@@ -2116,9 +2177,11 @@
             batch.links = batch.links.filter(l => l.id !== linkId);
             if (batch.links.length === 0) {
                 state.batches.splice(batchIdx, 1);
+                if (typeof window.deleteSingleBatchFromCloud === 'function') window.deleteSingleBatchFromCloud(batchId);
                 showToast(`Đã xóa link cuối cùng và xóa luôn yêu cầu ${batchId}!`, 'info');
             } else {
                 recalculateBatchTotals(batch);
+                if (typeof window.saveSingleBatchToCloud === 'function') window.saveSingleBatchToCloud(batch);
                 showToast('Đã xóa link sản phẩm và cập nhật lại tổng tiền!', 'info');
             }
 
@@ -2415,6 +2478,7 @@
                 batch.isFreeService = batch.serviceFee === 0;
             }
             batch.totalVnd = batch.goodsVnd + batch.serviceFee;
+            if (typeof window.saveSingleBatchToCloud === 'function') window.saveSingleBatchToCloud(batch);
             saveAllToStorage();
             showToast(makeFree ? 'Đã miễn phí dịch vụ cho yêu cầu này!' : `Đã cập nhật phí dịch vụ: ${formatNumber(batch.serviceFee)}đ`, 'success');
             renderAdminOrders();
@@ -2448,6 +2512,7 @@
             const batch = state.batches.find(b => b.id === batchId);
             if (!batch) return;
             batch.warehouseChanged = false;
+            if (typeof window.saveSingleBatchToCloud === 'function') window.saveSingleBatchToCloud(batch);
             saveAllToStorage();
             showToast('Đã xác nhận kiểm tra thay đổi kho!', 'success');
             renderAdminOrders();
@@ -2463,6 +2528,7 @@
             if (mvdVal && link.status === 'CHUA_DAT') {
                 link.status = 'DA_DAT';
             }
+            if (typeof window.saveSingleBatchToCloud === 'function') window.saveSingleBatchToCloud(batch);
             saveAllToStorage();
             showToast(mvdVal ? `Đã lưu MVĐ ${mvdVal} & chuyển sang "Đã đặt"!` : 'Đã xóa MVĐ!', 'success');
             renderAdminOrders();
@@ -2475,6 +2541,7 @@
 
             link.status = newStatus;
             link.arrivedAtTimestamp = newStatus === 'DA_DEN_KHO' ? Date.now() : null;
+            if (typeof window.saveSingleBatchToCloud === 'function') window.saveSingleBatchToCloud(batch);
             saveAllToStorage();
             const labels = { CHUA_DAT: 'Chưa đặt', DA_DAT: 'Đã đặt', DA_DEN_KHO: 'Đã đến kho TQ (Lưu lịch sử 30 ngày)' };
             showToast(`Đã chuyển trạng thái: ${labels[newStatus]}`, 'success');
@@ -2492,6 +2559,7 @@
                 return;
             }
             link.adminReply = replyText;
+            if (typeof window.saveSingleBatchToCloud === 'function') window.saveSingleBatchToCloud(batch);
             saveAllToStorage();
             showToast('Đã gửi câu trả lời cho học viên!', 'success');
             renderAdminOrders();
@@ -2608,6 +2676,7 @@
 
             link.status = 'DA_DEN_KHO';
             link.arrivedAtTimestamp = Date.now();
+            if (typeof window.saveSingleBatchToCloud === 'function') window.saveSingleBatchToCloud(batch);
             saveAllToStorage();
             showToast(`Đã tick MVĐ ${link.mvd} -> Đã đến kho TQ!`, 'success');
 
@@ -2634,6 +2703,7 @@
             let alreadyArrivedCount = 0;
             let notFoundCount = 0;
             const reportItems = [];
+            const touchedBatches = new Set();
 
             lines.forEach(code => {
                 const matches = findMatchesByMvd(code);
@@ -2661,6 +2731,7 @@
                         } else {
                             link.status = 'DA_DEN_KHO';
                             link.arrivedAtTimestamp = Date.now();
+                            touchedBatches.add(batch);
                             updatedCount++;
                             reportItems.push(`
                                 <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between text-emerald-800">
@@ -2676,6 +2747,9 @@
                 }
             });
 
+            if (typeof window.saveSingleBatchToCloud === 'function') {
+                touchedBatches.forEach(b => window.saveSingleBatchToCloud(b));
+            }
             saveAllToStorage();
             document.getElementById('batch-check-summary').textContent = `Cập nhật mới: ${updatedCount} | Đã có: ${alreadyArrivedCount} | Lỗi: ${notFoundCount}`;
             document.getElementById('batch-mvd-report').innerHTML = reportItems.join('');
@@ -2899,7 +2973,7 @@
         async function handleGuideBlockImageUpload(event, idx) {
             const file = event.target.files[0];
             if (!file) return;
-            const imgUrl = await uploadImageHighRes(file);
+            const imgUrl = await uploadImageHighRes(file, 900);
             if (!imgUrl) return;
             state.draftGuideBlocks[idx].url = imgUrl;
             renderAdminGuideBlocksEditor();
@@ -2922,7 +2996,7 @@
         async function handleAdminQrUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            const qrUrl = await uploadImageHighRes(file);
+            const qrUrl = await uploadImageHighRes(file, 600);
             if (!qrUrl) return;
             state.settings.qrImage = qrUrl;
             document.getElementById('cfg-qr-preview').src = qrUrl;
@@ -2932,7 +3006,7 @@
         async function handleAdminLoginBgUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            const bgUrl = await uploadImageHighRes(file);
+            const bgUrl = await uploadImageHighRes(file, 1280);
             if (!bgUrl) return;
             document.getElementById('cfg-login-bg').value = bgUrl;
             state.settings.loginBgImage = bgUrl;
@@ -3069,13 +3143,12 @@
         }
     </script>
 
-    <!-- ==================== 9. FIREBASE REALTIME CLOUD SYNC (ORDERHO) ==================== -->
+    <!-- ==================== 9. FIREBASE REALTIME CLOUD SYNC (SCALABLE PER-BATCH) ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, collection, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Cấu hình Firebase chính thức của dự án orderho
         const firebaseConfig = typeof __firebase_config !== 'undefined'
             ? JSON.parse(__firebase_config)
             : {
@@ -3094,15 +3167,30 @@
         const fbAuth = getAuth(fbApp);
         const fbDb = getFirestore(fbApp);
 
-        // Đường dẫn chuẩn công khai cho toàn bộ ứng dụng orderho
         const settingsDocRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'orderho_store', 'settings');
         const studentsDocRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'orderho_store', 'students');
-        const batchesDocRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'orderho_store', 'batches');
+        // Lưu từng yêu cầu thành 1 document riêng trong collection orderho_batches để hỗ trợ đơn 20-30 link không bị giới hạn 1MB
+        const batchesColRef = collection(fbDb, 'artifacts', appId, 'public', 'data', 'orderho_batches');
 
         let cloudReady = false;
         let isApplyingRemote = false;
 
-        // Ghi đè hàm saveAllToStorage để tự động đẩy dữ liệu lên Firebase Cloud mỗi khi có thay đổi
+        window.saveSingleBatchToCloud = async function (batch) {
+            if (!batch || !batch.id) return;
+            const batchDocRef = doc(batchesColRef, batch.id);
+            await setDoc(batchDocRef, {
+                payload: JSON.stringify(batch),
+                createdAtTimestamp: batch.createdAtTimestamp || Date.now(),
+                updatedAt: Date.now()
+            });
+        };
+
+        window.deleteSingleBatchFromCloud = async function (batchId) {
+            if (!batchId) return;
+            const batchDocRef = doc(batchesColRef, batchId);
+            await deleteDoc(batchDocRef).catch(err => console.error('Lỗi xóa batch trên cloud:', err));
+        };
+
         const originalLocalSave = window.saveAllToStorage;
         window.saveAllToStorage = function () {
             if (typeof originalLocalSave === 'function') {
@@ -3119,19 +3207,12 @@
                 payload: JSON.stringify(state.students),
                 updatedAt: Date.now()
             }).catch(err => console.error('Lỗi đồng bộ students:', err));
-
-            setDoc(batchesDocRef, {
-                payload: JSON.stringify(state.batches),
-                updatedAt: Date.now()
-            }).catch(err => console.error('Lỗi đồng bộ batches:', err));
         };
 
         async function startFirebaseCloudSync() {
-            // 1. Khởi chạy giao diện ngay lập tức từ dữ liệu đệm local
             initApp();
 
             try {
-                // 2. Xác thực trước khi truy vấn Firestore (nếu có bật Anonymous Auth)
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(fbAuth, __initial_auth_token);
                 } else {
@@ -3143,14 +3224,13 @@
 
             cloudReady = true;
 
-            // 3. Lắng nghe thay đổi thời gian thực (Realtime) từ Firebase Cloud
             onSnapshot(settingsDocRef, (snap) => {
                 if (snap.exists() && snap.data().payload) {
                     isApplyingRemote = true;
                     try {
                         const remoteSettings = JSON.parse(snap.data().payload);
                         state.settings = { ...DEFAULT_SETTINGS, ...remoteSettings };
-                        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+                        try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings)); } catch (e) {}
                         applyLoginBackground();
                         if (state.session?.role === 'student') {
                             document.getElementById('student-rate-display').textContent = `1 ¥ = ${formatNumber(state.settings.rate)}đ`;
@@ -3164,7 +3244,6 @@
                         isApplyingRemote = false;
                     }
                 } else {
-                    // Đẩy cấu hình mặc định lần đầu lên Cloud
                     setDoc(settingsDocRef, { payload: JSON.stringify(state.settings), updatedAt: Date.now() }).catch(() => {});
                 }
             }, (err) => console.error('Snapshot settings error:', err));
@@ -3174,7 +3253,7 @@
                     isApplyingRemote = true;
                     try {
                         state.students = JSON.parse(snap.data().payload) || {};
-                        localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(state.students));
+                        try { localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(state.students)); } catch (e) {}
                         if (state.session?.role === 'admin') {
                             document.getElementById('admin-student-count').textContent = Object.keys(state.students).length;
                             renderAdminStudentsList();
@@ -3189,23 +3268,30 @@
                 }
             }, (err) => console.error('Snapshot students error:', err));
 
-            onSnapshot(batchesDocRef, (snap) => {
-                if (snap.exists() && snap.data().payload) {
-                    isApplyingRemote = true;
-                    try {
-                        state.batches = JSON.parse(snap.data().payload) || [];
-                        purgeExpiredCompletedLinks();
-                        localStorage.setItem(STORAGE_KEYS.BATCHES, JSON.stringify(state.batches));
-                        if (state.session?.role === 'admin') {
-                            renderAdminOrders();
-                        } else if (state.session?.role === 'student') {
-                            renderStudentOrders();
+            onSnapshot(batchesColRef, (querySnap) => {
+                isApplyingRemote = true;
+                try {
+                    const loadedBatches = [];
+                    querySnap.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        if (data && data.payload) {
+                            try {
+                                loadedBatches.push(JSON.parse(data.payload));
+                            } catch (parseErr) {}
                         }
-                    } finally {
-                        isApplyingRemote = false;
+                    });
+                    loadedBatches.sort((a, b) => (b.createdAtTimestamp || 0) - (a.createdAtTimestamp || 0));
+                    state.batches = loadedBatches;
+                    purgeExpiredCompletedLinks();
+                    try { localStorage.setItem(STORAGE_KEYS.BATCHES, JSON.stringify(state.batches)); } catch (e) {}
+
+                    if (state.session?.role === 'admin') {
+                        renderAdminOrders();
+                    } else if (state.session?.role === 'student') {
+                        renderStudentOrders();
                     }
-                } else {
-                    setDoc(batchesDocRef, { payload: JSON.stringify(state.batches), updatedAt: Date.now() }).catch(() => {});
+                } finally {
+                    isApplyingRemote = false;
                 }
             }, (err) => console.error('Snapshot batches error:', err));
         }
