@@ -3067,8 +3067,154 @@
             document.getElementById('pwa-guide-modal').classList.add('hidden');
             document.getElementById('pwa-guide-modal').classList.remove('flex');
         }
+    </script>
 
-        window.onload = initApp;
+    <!-- ==================== 9. FIREBASE REALTIME CLOUD SYNC (ORDERHO) ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Cấu hình Firebase chính thức của dự án orderho
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : {
+                apiKey: "AIzaSyB4KDDv34hc4Slkj2-gITe_x37SLufqwys",
+                authDomain: "orderho.firebaseapp.com",
+                projectId: "orderho",
+                storageBucket: "orderho.firebasestorage.app",
+                messagingSenderId: "59608140650",
+                appId: "1:59608140650:web:9266eedb9f35846192b313",
+                measurementId: "G-62N6EXRQKN"
+            };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'orderho-prod';
+
+        const fbApp = initializeApp(firebaseConfig);
+        const fbAuth = getAuth(fbApp);
+        const fbDb = getFirestore(fbApp);
+
+        // Đường dẫn chuẩn công khai cho toàn bộ ứng dụng orderho
+        const settingsDocRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'orderho_store', 'settings');
+        const studentsDocRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'orderho_store', 'students');
+        const batchesDocRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'orderho_store', 'batches');
+
+        let cloudReady = false;
+        let isApplyingRemote = false;
+
+        // Ghi đè hàm saveAllToStorage để tự động đẩy dữ liệu lên Firebase Cloud mỗi khi có thay đổi
+        const originalLocalSave = window.saveAllToStorage;
+        window.saveAllToStorage = function () {
+            if (typeof originalLocalSave === 'function') {
+                originalLocalSave();
+            }
+            if (!cloudReady || isApplyingRemote) return;
+
+            setDoc(settingsDocRef, {
+                payload: JSON.stringify(state.settings),
+                updatedAt: Date.now()
+            }).catch(err => console.error('Lỗi đồng bộ settings:', err));
+
+            setDoc(studentsDocRef, {
+                payload: JSON.stringify(state.students),
+                updatedAt: Date.now()
+            }).catch(err => console.error('Lỗi đồng bộ students:', err));
+
+            setDoc(batchesDocRef, {
+                payload: JSON.stringify(state.batches),
+                updatedAt: Date.now()
+            }).catch(err => console.error('Lỗi đồng bộ batches:', err));
+        };
+
+        async function startFirebaseCloudSync() {
+            // 1. Khởi chạy giao diện ngay lập tức từ dữ liệu đệm local
+            initApp();
+
+            try {
+                // 2. Xác thực trước khi truy vấn Firestore (nếu có bật Anonymous Auth)
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(fbAuth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(fbAuth).catch(() => null);
+                }
+            } catch (authErr) {
+                console.warn('Tiếp tục kết nối Firestore ở chế độ Test Mode:', authErr);
+            }
+
+            cloudReady = true;
+
+            // 3. Lắng nghe thay đổi thời gian thực (Realtime) từ Firebase Cloud
+            onSnapshot(settingsDocRef, (snap) => {
+                if (snap.exists() && snap.data().payload) {
+                    isApplyingRemote = true;
+                    try {
+                        const remoteSettings = JSON.parse(snap.data().payload);
+                        state.settings = { ...DEFAULT_SETTINGS, ...remoteSettings };
+                        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+                        applyLoginBackground();
+                        if (state.session?.role === 'student') {
+                            document.getElementById('student-rate-display').textContent = `1 ¥ = ${formatNumber(state.settings.rate)}đ`;
+                            renderStudentAnnouncement();
+                            renderStudentGuideTab();
+                            updateCheckoutSummary();
+                        } else if (state.session?.role === 'admin') {
+                            document.getElementById('admin-header-rate').textContent = `1¥ = ${formatNumber(state.settings.rate)}đ`;
+                        }
+                    } finally {
+                        isApplyingRemote = false;
+                    }
+                } else {
+                    // Đẩy cấu hình mặc định lần đầu lên Cloud
+                    setDoc(settingsDocRef, { payload: JSON.stringify(state.settings), updatedAt: Date.now() }).catch(() => {});
+                }
+            }, (err) => console.error('Snapshot settings error:', err));
+
+            onSnapshot(studentsDocRef, (snap) => {
+                if (snap.exists() && snap.data().payload) {
+                    isApplyingRemote = true;
+                    try {
+                        state.students = JSON.parse(snap.data().payload) || {};
+                        localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(state.students));
+                        if (state.session?.role === 'admin') {
+                            document.getElementById('admin-student-count').textContent = Object.keys(state.students).length;
+                            renderAdminStudentsList();
+                        } else if (state.session?.role === 'student') {
+                            renderStudentPortal();
+                        }
+                    } finally {
+                        isApplyingRemote = false;
+                    }
+                } else {
+                    setDoc(studentsDocRef, { payload: JSON.stringify(state.students), updatedAt: Date.now() }).catch(() => {});
+                }
+            }, (err) => console.error('Snapshot students error:', err));
+
+            onSnapshot(batchesDocRef, (snap) => {
+                if (snap.exists() && snap.data().payload) {
+                    isApplyingRemote = true;
+                    try {
+                        state.batches = JSON.parse(snap.data().payload) || [];
+                        purgeExpiredCompletedLinks();
+                        localStorage.setItem(STORAGE_KEYS.BATCHES, JSON.stringify(state.batches));
+                        if (state.session?.role === 'admin') {
+                            renderAdminOrders();
+                        } else if (state.session?.role === 'student') {
+                            renderStudentOrders();
+                        }
+                    } finally {
+                        isApplyingRemote = false;
+                    }
+                } else {
+                    setDoc(batchesDocRef, { payload: JSON.stringify(state.batches), updatedAt: Date.now() }).catch(() => {});
+                }
+            }, (err) => console.error('Snapshot batches error:', err));
+        }
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', startFirebaseCloudSync);
+        } else {
+            startFirebaseCloudSync();
+        }
     </script>
 </body>
 </html>
