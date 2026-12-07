@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -45,9 +46,27 @@
             box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25);
             transition: all 0.2s ease;
         }
-        .btn-blue:hover {
+        .btn-blue:hover:not(:disabled) {
             transform: translateY(-1px);
             box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
+        }
+        .btn-blue:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+        .btn-emerald {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            color: white;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+            transition: all 0.2s ease;
+        }
+        .btn-emerald:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.38);
+        }
+        .btn-emerald:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
         }
         .input-soft {
             background: #f8fafc;
@@ -347,16 +366,21 @@
 
             <!-- ADMIN SEC 1: ORDERS -->
             <section id="admin-sec-orders" class="space-y-4">
-                <div class="glass-card rounded-3xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div class="glass-card rounded-3xl p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
                     <div class="flex flex-wrap gap-1.5">
                         <button onclick="setAdminOrderFilter('ALL')" id="afilter-ALL" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-white">Tất cả đơn</button>
                         <button onclick="setAdminOrderFilter('CHUA_DAT')" id="afilter-CHUA_DAT" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">1. Chưa đặt</button>
                         <button onclick="setAdminOrderFilter('DA_DAT')" id="afilter-DA_DAT" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">2. Đã đặt</button>
                         <button onclick="setAdminOrderFilter('DA_DEN_KHO')" id="afilter-DA_DEN_KHO" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">3. Đã đến kho</button>
                     </div>
-                    <div class="relative sm:w-72">
-                        <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs"></i>
-                        <input type="text" id="admin-search-input" oninput="renderAdminOrders()" placeholder="Tìm mã đơn, tên HV, SĐT, MVD..." class="input-soft w-full pl-9 pr-3 py-2 rounded-xl text-xs font-semibold">
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <button type="button" onclick="openBulkMvdModal()" class="btn-emerald px-3.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-list-check"></i> Dán MVD hàng loạt
+                        </button>
+                        <div class="relative sm:w-64">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs"></i>
+                            <input type="text" id="admin-search-input" oninput="renderAdminOrders()" placeholder="Tìm mã đơn, tên HV, SĐT, MVD..." class="input-soft w-full pl-9 pr-3 py-2 rounded-xl text-xs font-semibold">
+                        </div>
                     </div>
                 </div>
 
@@ -491,6 +515,70 @@
     </div>
 
     <!-- ==================== 4. MODALS ==================== -->
+    <!-- Bulk MVD Match & Update Modal -->
+    <div id="modal-bulk-mvd" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-[2rem] max-w-2xl w-full p-6 shadow-2xl space-y-4 my-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-list-check text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-base sm:text-lg text-slate-800">Dán MVD hàng loạt & Cập nhật Đã đến kho</h3>
+                        <p class="text-xs text-slate-500">Copy danh sách mã vận đơn từ Taobao / Excel / Zalo dán vào ô bên dưới</p>
+                    </div>
+                </div>
+                <button onclick="closeBulkMvdModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-rose-100 hover:text-rose-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-bold text-slate-700">Danh sách mã vận đơn (Mỗi mã 1 dòng, hoặc cách nhau bởi dấu phẩy / dấu cách):</label>
+                    <button type="button" onclick="clearBulkMvdInput()" class="text-[11px] font-bold text-slate-400 hover:text-rose-500">Xóa trắng</button>
+                </div>
+                <textarea id="bulk-mvd-textarea" rows="4" oninput="parseAndPreviewBulkMvds()" placeholder="Ví dụ:&#10;YT7482910482910&#10;SF1492837465123&#10;773281920495812..." class="input-soft w-full p-3.5 rounded-2xl text-xs font-bold text-slate-800 tracking-wide"></textarea>
+            </div>
+
+            <!-- Live Match Summary & Preview -->
+            <div id="bulk-mvd-result-area" class="hidden space-y-3">
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                        <p class="text-[11px] font-bold text-emerald-700">Sẵn sàng lên Kho</p>
+                        <p id="bulk-stat-ready" class="text-lg font-extrabold text-emerald-600">0</p>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-sky-50 border border-sky-200">
+                        <p class="text-[11px] font-bold text-sky-700">Đã ở kho từ trước</p>
+                        <p id="bulk-stat-already" class="text-lg font-extrabold text-sky-600">0</p>
+                    </div>
+                    <div class="p-2.5 rounded-2xl bg-amber-50 border border-amber-200">
+                        <p class="text-[11px] font-bold text-amber-700">Chưa khớp đơn nào</p>
+                        <p id="bulk-stat-unmatched" class="text-lg font-extrabold text-amber-600">0</p>
+                    </div>
+                </div>
+
+                <!-- Matched Items List -->
+                <div id="bulk-matched-container" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+
+                <!-- Unmatched MVDs Box -->
+                <div id="bulk-unmatched-box" class="hidden p-3 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-1.5">
+                    <p class="text-xs font-extrabold text-amber-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-question"></i> Các MVD chưa tìm thấy trên hệ thống:
+                    </p>
+                    <div id="bulk-unmatched-tags" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeBulkMvdModal()" class="px-4 py-3 rounded-2xl bg-slate-100 text-slate-600 font-bold text-xs">Đóng</button>
+                <button type="button" id="btn-apply-bulk-mvd" disabled onclick="applyBulkMvdArrived()" class="btn-emerald px-5 py-3 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-warehouse"></i> Xác nhận chuyển sang Đã đến kho (0)
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div id="modal-checkout" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-[2rem] max-w-lg w-full p-6 shadow-2xl space-y-4 my-auto">
             <div class="flex items-center justify-between">
@@ -632,15 +720,18 @@
             draftLinks: [],
             currentBillUrl: '',
             studentOrderFilter: 'ALL',
-            adminOrderFilter: 'ALL'
+            adminOrderFilter: 'ALL',
+            bulkMatchedItems: []
         };
 
-        // --- INDEXEDDB BỀN VỮNG (KHÔNG BỊ TRÌNH DUYỆT XÓA KHI THOÁT APP / ĐẦY BỘ NHỚ) ---
-        const IDB_NAME = 'orderho_persistent_db_v1';
+        // --- INDEXEDDB BỀN VỮNG (LƯU PHIÊN + NHÁP + CACHE ẢNH HD) ---
+        const IDB_NAME = 'orderho_persistent_db_v2';
         const IDB_STORE = 'kv_store';
+        let idbPromise = null;
 
         function openPersistentDB() {
-            return new Promise((resolve) => {
+            if (idbPromise) return idbPromise;
+            idbPromise = new Promise((resolve) => {
                 if (!window.indexedDB) return resolve(null);
                 const req = indexedDB.open(IDB_NAME, 1);
                 req.onupgradeneeded = (e) => {
@@ -652,6 +743,7 @@
                 req.onsuccess = (e) => resolve(e.target.result);
                 req.onerror = () => resolve(null);
             });
+            return idbPromise;
         }
 
         async function idbSet(key, val) {
@@ -687,11 +779,12 @@
             } catch (e) {}
         }
 
+        window.idbSet = idbSet;
+        window.idbGet = idbGet;
+
         // --- SESSION PERSISTENCE (3 LỚP: INDEXEDDB + LOCALSTORAGE + COOKIE 365 NGÀY) ---
         window.persistSession = function(sessionObj) {
-            try {
-                localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(sessionObj));
-            } catch (e) {}
+            try { localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(sessionObj)); } catch (e) {}
             try {
                 const encoded = encodeURIComponent(JSON.stringify(sessionObj));
                 document.cookie = `${STORAGE_KEYS.SESSION}=${encoded}; path=/; max-age=${365 * 24 * 60 * 60}; SameSite=Lax`;
@@ -732,13 +825,12 @@
             idbDel(STORAGE_KEYS.SESSION);
         };
 
-        // Tự động lưu bản nháp đơn hàng đang tạo vào IndexedDB để không mất dữ liệu
         let draftSaveTimer = null;
         function persistDraftLinks() {
             clearTimeout(draftSaveTimer);
             draftSaveTimer = setTimeout(() => {
                 idbSet(STORAGE_KEYS.DRAFT, state.draftLinks);
-            }, 400);
+            }, 500);
         }
 
         async function restoreDraftLinks() {
@@ -783,11 +875,20 @@
             }, 3200);
         }
 
-        function openLightbox(src, caption = '') {
-            if (!src) return;
-            document.getElementById('lightbox-img').src = src;
+        async function openLightbox(srcOrRef, caption = '') {
+            if (!srcOrRef) return;
+            const modal = document.getElementById('lightbox-modal');
+            const img = document.getElementById('lightbox-img');
             document.getElementById('lightbox-caption').textContent = caption;
-            document.getElementById('lightbox-modal').classList.remove('hidden');
+            modal.classList.remove('hidden');
+
+            if (srcOrRef.startsWith('media://') && typeof window.fetchMediaByRef === 'function') {
+                img.src = 'https://placehold.co/400x400/fce7f3/db2777?text=Dang+tai+anh+HD...';
+                const realUrl = await window.fetchMediaByRef(srcOrRef);
+                img.src = realUrl || srcOrRef;
+            } else {
+                img.src = srcOrRef;
+            }
         }
 
         function closeLightbox() {
@@ -889,24 +990,28 @@
             } catch (e) {}
         }
 
-        window.saveAllToStorage = function() {
+        window.saveLocalOnly = function() {
             try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings)); } catch (e) {}
             try { localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(state.students)); } catch (e) {}
             try {
                 const lightBatches = state.batches.slice(0, 20).map(b => ({
                     ...b,
-                    billImage: (b.billImage && b.billImage.length < 50000) ? b.billImage : '',
+                    billImage: (b.billImage && b.billImage.length < 30000) ? b.billImage : '',
                     links: (b.links || []).map(l => ({
                         ...l,
-                        productImage: (l.productImage && l.productImage.length < 50000) ? l.productImage : '',
+                        productImage: (l.productImage && l.productImage.length < 30000) ? l.productImage : '',
                         variants: (l.variants || []).map(v => ({
                             ...v,
-                            image: (v.image && v.image.length < 50000) ? v.image : ''
+                            image: (v.image && v.image.length < 30000) ? v.image : ''
                         }))
                     }))
                 }));
                 localStorage.setItem(STORAGE_KEYS.BATCHES, JSON.stringify(lightBatches));
             } catch (e) {}
+        };
+
+        window.saveAllToStorage = function() {
+            window.saveLocalOnly();
             if (typeof window.syncSettingsAndStudentsToCloud === 'function') {
                 window.syncSettingsAndStudentsToCloud();
             }
@@ -937,7 +1042,7 @@
         window.initApp = async function() {
             loadAllFromStorage();
             purgeExpiredCompletedLinks();
-            saveAllToStorage();
+            window.saveLocalOnly();
 
             const savedSession = await loadPersistedSessionAsync();
             if (savedSession) {
@@ -1210,11 +1315,22 @@
 
             if (varIdx === null) {
                 state.draftLinks[linkIdx].productImage = imageUrl;
+                const slot = document.getElementById(`draft-prod-img-${linkIdx}`);
+                if (slot) {
+                    slot.innerHTML = `<img src="${imageUrl}" class="w-full h-full object-cover">`;
+                } else {
+                    renderDraftLinks();
+                }
             } else {
                 state.draftLinks[linkIdx].variants[varIdx].image = imageUrl;
+                const slot = document.getElementById(`draft-var-img-${linkIdx}-${varIdx}`);
+                if (slot) {
+                    slot.innerHTML = `<img src="${imageUrl}" class="w-full h-full object-cover">`;
+                } else {
+                    renderDraftLinks();
+                }
             }
             persistDraftLinks();
-            renderDraftLinks();
         }
 
         function renderDraftLinks() {
@@ -1238,10 +1354,12 @@
                             <label class="block text-[11px] font-bold text-slate-600 mb-1">Ảnh sản phẩm chính</label>
                             <label class="block w-24 h-24 rounded-2xl border-2 border-dashed border-pink-200 bg-slate-50 hover:bg-pink-50 cursor-pointer overflow-hidden flex items-center justify-center relative">
                                 <input type="file" accept="image/*" onchange="handleDraftImageUpload(event, ${lIdx}, null)" class="hidden">
-                                ${link.productImage
-                                    ? `<img src="${link.productImage}" class="w-full h-full object-cover">`
-                                    : `<div class="text-center p-1"><i class="fa-solid fa-camera text-pink-400 text-base"></i><p class="text-[10px] font-bold text-slate-400 mt-0.5">Tải ảnh SP</p></div>`
-                                }
+                                <div id="draft-prod-img-${lIdx}" class="w-full h-full flex items-center justify-center">
+                                    ${link.productImage
+                                        ? `<img src="${link.productImage}" class="w-full h-full object-cover">`
+                                        : `<div class="text-center p-1"><i class="fa-solid fa-camera text-pink-400 text-base"></i><p class="text-[10px] font-bold text-slate-400 mt-0.5">Tải ảnh SP</p></div>`
+                                    }
+                                </div>
                             </label>
                         </div>
                         <div class="space-y-2">
@@ -1257,10 +1375,12 @@
                             <div class="bg-white p-3 rounded-2xl border border-slate-200/80 grid grid-cols-1 sm:grid-cols-[64px_1fr_90px_110px_auto] gap-2.5 items-center">
                                 <label class="w-16 h-16 rounded-xl border border-dashed border-sky-300 bg-sky-50/40 hover:bg-sky-50 cursor-pointer overflow-hidden flex items-center justify-center mx-auto sm:mx-0">
                                     <input type="file" accept="image/*" onchange="handleDraftImageUpload(event, ${lIdx}, ${vIdx})" class="hidden">
-                                    ${v.image
-                                        ? `<img src="${v.image}" class="w-full h-full object-cover">`
-                                        : `<div class="text-center"><i class="fa-solid fa-image text-sky-400 text-xs"></i><p class="text-[9px] font-bold text-slate-400">Ảnh PL</p></div>`
-                                    }
+                                    <div id="draft-var-img-${lIdx}-${vIdx}" class="w-full h-full flex items-center justify-center">
+                                        ${v.image
+                                            ? `<img src="${v.image}" class="w-full h-full object-cover">`
+                                            : `<div class="text-center"><i class="fa-solid fa-image text-sky-400 text-xs"></i><p class="text-[9px] font-bold text-slate-400">Ảnh PL</p></div>`
+                                        }
+                                    </div>
                                 </label>
                                 <div>
                                     <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Tên phân loại (Màu / Size)</label>
@@ -1545,7 +1665,7 @@
                 }
                 showToast('Đã hủy link và cập nhật lại tổng tiền yêu cầu!', 'info');
             }
-            saveAllToStorage();
+            window.saveLocalOnly();
             renderStudentOrders();
         }
 
@@ -1560,9 +1680,24 @@
             if (typeof window.saveSingleBatchToCloud === 'function') {
                 await window.saveSingleBatchToCloud(batch);
             }
-            saveAllToStorage();
+            window.saveLocalOnly();
             showToast('Đã gửi câu hỏi tới Admin!', 'success');
             renderStudentOrders();
+        }
+
+        function renderLazyImgTag(rawSrc, extraClass, onClickExpr) {
+            const placeholder = 'https://placehold.co/250x250/fce7f3/db2777?text=orderho';
+            if (!rawSrc) {
+                return `<img src="${placeholder}" loading="lazy" class="${extraClass}">`;
+            }
+            if (rawSrc.startsWith('media://')) {
+                const cached = window.getCachedMediaSync ? window.getCachedMediaSync(rawSrc) : null;
+                if (cached) {
+                    return `<img src="${cached}" loading="lazy" onclick="${onClickExpr}" class="${extraClass}">`;
+                }
+                return `<img src="${placeholder}" data-media-ref="${rawSrc}" loading="lazy" onclick="${onClickExpr}" class="${extraClass} lazy-cloud-media">`;
+            }
+            return `<img src="${rawSrc}" loading="lazy" onclick="${onClickExpr}" class="${extraClass}">`;
         }
 
         function renderStudentOrders() {
@@ -1610,7 +1745,7 @@
                             <div class="bg-slate-50/90 rounded-2xl p-3.5 border border-slate-200/70 space-y-2.5">
                                 <div class="flex flex-wrap items-start justify-between gap-2">
                                     <div class="flex items-center gap-2.5">
-                                        <img src="${l.productImage}" onclick="openLightbox('${l.productImage}')" class="w-14 h-14 rounded-xl object-cover border border-white shadow-sm cursor-zoom-in">
+                                        ${renderLazyImgTag(l.productImage, 'w-14 h-14 rounded-xl object-cover border border-white shadow-sm cursor-zoom-in', `openLightbox('${l.productImage}')`)}
                                         <div>
                                             <div class="flex items-center gap-1.5">
                                                 <span class="text-xs font-extrabold text-slate-800">Link #${idx + 1}</span>
@@ -1639,15 +1774,18 @@
                                 </div>
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                                    ${l.variants.map(v => `
-                                        <div class="bg-white px-2.5 py-1.5 rounded-xl border border-slate-100 flex items-center gap-2 text-xs">
-                                            <img src="${v.image || l.productImage}" onclick="openLightbox('${v.image || l.productImage}', '${v.name}')" class="w-9 h-9 rounded-lg object-cover cursor-zoom-in">
-                                            <div class="flex-1 min-w-0">
-                                                <p class="font-bold text-slate-700 truncate">${v.name}</p>
-                                                <p class="text-[11px] text-slate-500">SL: <b>${v.qty}</b> × <b class="text-pink-600">${v.priceRmb} ¥</b></p>
+                                    ${l.variants.map(v => {
+                                        const vImg = v.image || l.productImage;
+                                        return `
+                                            <div class="bg-white px-2.5 py-1.5 rounded-xl border border-slate-100 flex items-center gap-2 text-xs">
+                                                ${renderLazyImgTag(vImg, 'w-9 h-9 rounded-lg object-cover cursor-zoom-in', `openLightbox('${vImg}', '${v.name.replace(/'/g, "\\'")}')`)}
+                                                <div class="flex-1 min-w-0">
+                                                    <p class="font-bold text-slate-700 truncate">${v.name}</p>
+                                                    <p class="text-[11px] text-slate-500">SL: <b>${v.qty}</b> × <b class="text-pink-600">${v.priceRmb} ¥</b></p>
+                                                </div>
                                             </div>
-                                        </div>
-                                    `).join('')}
+                                        `;
+                                    }).join('')}
                                 </div>
 
                                 ${(l.question || l.adminReply) ? `
@@ -1661,6 +1799,10 @@
                     </div>
                 </div>
             `).join('');
+
+            if (typeof window.hydrateLazyCloudImages === 'function') {
+                window.hydrateLazyCloudImages(container);
+            }
         }
 
         function renderStudentGuideTab() {
@@ -1718,6 +1860,189 @@
             renderAdminOrders();
         }
 
+        // --- BULK MVD PASTE & ARRIVAL UPDATE ---
+        function openBulkMvdModal() {
+            document.getElementById('bulk-mvd-textarea').value = '';
+            document.getElementById('bulk-mvd-result-area').classList.add('hidden');
+            state.bulkMatchedItems = [];
+            updateBulkApplyBtn(0);
+            document.getElementById('modal-bulk-mvd').classList.remove('hidden');
+            setTimeout(() => document.getElementById('bulk-mvd-textarea').focus(), 60);
+        }
+
+        function closeBulkMvdModal() {
+            document.getElementById('modal-bulk-mvd').classList.add('hidden');
+        }
+
+        function clearBulkMvdInput() {
+            document.getElementById('bulk-mvd-textarea').value = '';
+            parseAndPreviewBulkMvds();
+            document.getElementById('bulk-mvd-textarea').focus();
+        }
+
+        function updateBulkApplyBtn(count) {
+            const btn = document.getElementById('btn-apply-bulk-mvd');
+            if (!btn) return;
+            btn.disabled = count === 0;
+            btn.innerHTML = `<i class="fa-solid fa-warehouse"></i> Xác nhận chuyển sang Đã đến kho (${count})`;
+        }
+
+        function parseAndPreviewBulkMvds() {
+            const rawText = document.getElementById('bulk-mvd-textarea').value || '';
+            const tokens = rawText
+                .split(/[\n\r,;\t\s]+/)
+                .map(t => t.trim())
+                .filter(t => t.length >= 4);
+
+            const uniqueCodes = [];
+            const seenLower = new Set();
+            tokens.forEach(code => {
+                const lower = code.toLowerCase();
+                if (!seenLower.has(lower)) {
+                    seenLower.add(lower);
+                    uniqueCodes.push(code);
+                }
+            });
+
+            const resultArea = document.getElementById('bulk-mvd-result-area');
+            if (uniqueCodes.length === 0) {
+                resultArea.classList.add('hidden');
+                state.bulkMatchedItems = [];
+                updateBulkApplyBtn(0);
+                return;
+            }
+
+            resultArea.classList.remove('hidden');
+
+            // Xây dựng bản đồ tra cứu nhanh MVD từ state.batches
+            const mvdIndex = {};
+            state.batches.forEach(batch => {
+                (batch.links || []).forEach((link, lIdx) => {
+                    const mvdClean = (link.mvd || '').trim().toLowerCase();
+                    if (!mvdClean) return;
+                    if (!mvdIndex[mvdClean]) mvdIndex[mvdClean] = [];
+                    mvdIndex[mvdClean].push({ batch, link, linkIndex: lIdx });
+                });
+            });
+
+            const matchedItems = [];
+            const unmatchedCodes = [];
+
+            uniqueCodes.forEach(inputCode => {
+                const hits = mvdIndex[inputCode.toLowerCase()];
+                if (hits && hits.length > 0) {
+                    hits.forEach(hit => {
+                        matchedItems.push({
+                            inputCode,
+                            batch: hit.batch,
+                            link: hit.link,
+                            linkIndex: hit.linkIndex,
+                            alreadyArrived: hit.link.status === 'DA_DEN_KHO',
+                            selected: hit.link.status !== 'DA_DEN_KHO'
+                        });
+                    });
+                } else {
+                    unmatchedCodes.push(inputCode);
+                }
+            });
+
+            state.bulkMatchedItems = matchedItems;
+
+            const readyCount = matchedItems.filter(x => x.selected).length;
+            const alreadyCount = matchedItems.filter(x => x.alreadyArrived).length;
+
+            document.getElementById('bulk-stat-ready').textContent = readyCount;
+            document.getElementById('bulk-stat-already').textContent = alreadyCount;
+            document.getElementById('bulk-stat-unmatched').textContent = unmatchedCodes.length;
+            updateBulkApplyBtn(readyCount);
+
+            const matchedContainer = document.getElementById('bulk-matched-container');
+            if (matchedItems.length === 0) {
+                matchedContainer.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 text-center text-xs text-slate-400">Chưa có MVD nào khớp với các đơn trên hệ thống.</div>`;
+            } else {
+                matchedContainer.innerHTML = matchedItems.map((item, idx) => {
+                    const variantSummary = (item.link.variants || []).map(v => `${v.name} (x${v.qty})`).join(', ');
+                    return `
+                        <label class="flex items-center gap-3 p-2.5 rounded-2xl border ${item.alreadyArrived ? 'bg-slate-50 border-slate-200 opacity-75' : 'bg-white border-emerald-200 hover:bg-emerald-50/40 cursor-pointer'}">
+                            <input type="checkbox" ${item.selected ? 'checked' : ''} ${item.alreadyArrived ? 'disabled' : ''} onchange="toggleBulkMatchItem(${idx}, this.checked)" class="w-4 h-4 accent-emerald-600 rounded">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-extrabold">${item.link.mvd}</span>
+                                    <span class="text-xs font-extrabold text-slate-800">${item.batch.studentName}</span>
+                                    <span class="text-[11px] text-slate-400">(${item.batch.id} • Link #${item.linkIndex + 1})</span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 truncate mt-0.5">${variantSummary || item.link.url}</p>
+                            </div>
+                            <div class="shrink-0">
+                                ${getStatusBadgeHtml(item.link.status)}
+                            </div>
+                        </label>
+                    `;
+                }).join('');
+            }
+
+            const unmatchedBox = document.getElementById('bulk-unmatched-box');
+            const unmatchedTags = document.getElementById('bulk-unmatched-tags');
+            if (unmatchedCodes.length > 0) {
+                unmatchedBox.classList.remove('hidden');
+                unmatchedTags.innerHTML = unmatchedCodes.map(c =>
+                    `<span class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-xs font-bold text-amber-800">${c}</span>`
+                ).join('');
+            } else {
+                unmatchedBox.classList.add('hidden');
+            }
+        }
+
+        function toggleBulkMatchItem(idx, isChecked) {
+            if (!state.bulkMatchedItems[idx]) return;
+            state.bulkMatchedItems[idx].selected = isChecked;
+            const readyCount = state.bulkMatchedItems.filter(x => x.selected).length;
+            document.getElementById('bulk-stat-ready').textContent = readyCount;
+            updateBulkApplyBtn(readyCount);
+        }
+
+        async function applyBulkMvdArrived() {
+            const toUpdate = state.bulkMatchedItems.filter(x => x.selected && x.link.status !== 'DA_DEN_KHO');
+            if (toUpdate.length === 0) return;
+
+            const btn = document.getElementById('btn-apply-bulk-mvd');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang cập nhật ${toUpdate.length} đơn...`;
+            }
+
+            try {
+                const nowTs = Date.now();
+                const affectedBatchesMap = new Map();
+
+                toUpdate.forEach(item => {
+                    item.link.status = 'DA_DEN_KHO';
+                    if (!item.link.arrivedAtTimestamp) {
+                        item.link.arrivedAtTimestamp = nowTs;
+                    }
+                    affectedBatchesMap.set(item.batch.id, item.batch);
+                });
+
+                if (typeof window.saveSingleBatchToCloud === 'function') {
+                    for (const batch of affectedBatchesMap.values()) {
+                        await window.saveSingleBatchToCloud(batch);
+                    }
+                }
+
+                window.saveLocalOnly();
+                closeBulkMvdModal();
+                renderAdminOrders();
+                showToast(`Đã chuyển thành công ${toUpdate.length} link sang "3. Đã đến kho"!`, 'success');
+            } catch (err) {
+                console.error('Lỗi cập nhật hàng loạt MVD:', err);
+                showToast('Có lỗi khi đồng bộ Cloud, vui lòng thử lại!', 'error');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                }
+            }
+        }
+
         async function adminUpdateLinkMvdAndStatus(batchId, linkId) {
             const batch = state.batches.find(b => b.id === batchId);
             const link = batch?.links.find(l => l.id === linkId);
@@ -1745,7 +2070,7 @@
             if (typeof window.saveSingleBatchToCloud === 'function') {
                 await window.saveSingleBatchToCloud(batch);
             }
-            saveAllToStorage();
+            window.saveLocalOnly();
             showToast(`Đã cập nhật Link (${newMvd || 'Chưa MVD'})!`, 'success');
             renderAdminOrders();
         }
@@ -1772,7 +2097,7 @@
                 }
                 showToast('Đã xóa link & tính lại tổng yêu cầu!', 'info');
             }
-            saveAllToStorage();
+            window.saveLocalOnly();
             renderAdminOrders();
         }
 
@@ -1783,7 +2108,7 @@
             if (typeof window.deleteSingleBatchFromCloud === 'function') {
                 await window.deleteSingleBatchFromCloud(batchId);
             }
-            saveAllToStorage();
+            window.saveLocalOnly();
             showToast(`Đã xóa yêu cầu ${batchId}!`, 'info');
             renderAdminOrders();
         }
@@ -1847,7 +2172,7 @@
                             <div class="bg-slate-50/90 rounded-2xl p-3.5 border border-slate-200/80 space-y-3">
                                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                                     <div class="flex items-start gap-3">
-                                        <img src="${l.productImage}" onclick="openLightbox('${l.productImage}')" class="w-16 h-16 rounded-xl object-cover border border-white shadow-sm cursor-zoom-in shrink-0">
+                                        ${renderLazyImgTag(l.productImage, 'w-16 h-16 rounded-xl object-cover border border-white shadow-sm cursor-zoom-in shrink-0', `openLightbox('${l.productImage}')`)}
                                         <div class="space-y-1 min-w-0">
                                             <div class="flex items-center gap-2">
                                                 <span class="font-extrabold text-xs text-slate-800">Link #${idx + 1}</span>
@@ -1874,15 +2199,18 @@
                                 </div>
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                                    ${l.variants.map(v => `
-                                        <div class="bg-white p-2 rounded-xl border border-slate-200/70 flex items-center gap-2.5 text-xs">
-                                            <img src="${v.image || l.productImage}" onclick="openLightbox('${v.image || l.productImage}', '${v.name}')" class="w-11 h-11 rounded-lg object-cover cursor-zoom-in shrink-0">
-                                            <div class="min-w-0 flex-1">
-                                                <p class="font-bold text-slate-800 truncate">${v.name}</p>
-                                                <p class="text-[11px] text-slate-500">SL: <b class="text-slate-800">${v.qty}</b> × <b class="text-pink-600">${v.priceRmb} ¥</b> = <b>${(v.qty * v.priceRmb).toFixed(2)} ¥</b></p>
+                                    ${l.variants.map(v => {
+                                        const vImg = v.image || l.productImage;
+                                        return `
+                                            <div class="bg-white p-2 rounded-xl border border-slate-200/70 flex items-center gap-2.5 text-xs">
+                                                ${renderLazyImgTag(vImg, 'w-11 h-11 rounded-lg object-cover cursor-zoom-in shrink-0', `openLightbox('${vImg}', '${v.name.replace(/'/g, "\\'")}')`)}
+                                                <div class="min-w-0 flex-1">
+                                                    <p class="font-bold text-slate-800 truncate">${v.name}</p>
+                                                    <p class="text-[11px] text-slate-500">SL: <b class="text-slate-800">${v.qty}</b> × <b class="text-pink-600">${v.priceRmb} ¥</b> = <b>${(v.qty * v.priceRmb).toFixed(2)} ¥</b></p>
+                                                </div>
                                             </div>
-                                        </div>
-                                    `).join('')}
+                                        `;
+                                    }).join('')}
                                 </div>
 
                                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
@@ -1897,6 +2225,10 @@
                     </div>
                 </div>
             `).join('');
+
+            if (typeof window.hydrateLazyCloudImages === 'function') {
+                window.hydrateLazyCloudImages(container);
+            }
         }
 
         // --- ADMIN STUDENTS MANAGEMENT ---
@@ -2041,11 +2373,11 @@
         }
     </script>
 
-    <!-- ==================== 6. FIREBASE REALTIME CLOUD SYNC (SCALABLE CHUNKED PER-LINK) ==================== -->
+    <!-- ==================== 6. FIREBASE REALTIME CLOUD SYNC (LAZY MEDIA + DEBOUNCED RENDER) ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, collection, setDoc, deleteDoc, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, collection, setDoc, deleteDoc, getDoc, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = typeof __firebase_config !== 'undefined'
             ? JSON.parse(__firebase_config)
@@ -2077,6 +2409,73 @@
         let rawBatchDocs = [];
         let rawLinkDocs = [];
         let mediaCacheMap = {};
+        let pendingMediaFetches = {};
+
+        window.getCachedMediaSync = function(ref) {
+            if (!ref || !ref.startsWith('media://')) return ref;
+            const key = ref.slice('media://'.length);
+            return mediaCacheMap[key] || null;
+        };
+
+        window.fetchMediaByRef = async function(ref) {
+            if (!ref || !ref.startsWith('media://')) return ref;
+            const key = ref.slice('media://'.length);
+            if (mediaCacheMap[key]) return mediaCacheMap[key];
+
+            if (pendingMediaFetches[key]) return await pendingMediaFetches[key];
+
+            pendingMediaFetches[key] = (async () => {
+                const localCached = await window.idbGet(`media_${key}`);
+                if (localCached) {
+                    mediaCacheMap[key] = localCached;
+                    return localCached;
+                }
+                try {
+                    const snap = await getDoc(doc(mediaColRef, key));
+                    if (snap.exists() && snap.data().dataUrl) {
+                        const url = snap.data().dataUrl;
+                        mediaCacheMap[key] = url;
+                        window.idbSet(`media_${key}`, url);
+                        return url;
+                    }
+                } catch (e) {}
+                return null;
+            })();
+
+            try {
+                return await pendingMediaFetches[key];
+            } finally {
+                delete pendingMediaFetches[key];
+            }
+        };
+
+        window.hydrateLazyCloudImages = function(rootEl) {
+            if (!rootEl) return;
+            const imgs = rootEl.querySelectorAll('img.lazy-cloud-media[data-media-ref]');
+            if (imgs.length === 0) return;
+
+            const loadOne = async (imgEl) => {
+                const ref = imgEl.getAttribute('data-media-ref');
+                if (!ref) return;
+                imgEl.removeAttribute('data-media-ref');
+                const url = await window.fetchMediaByRef(ref);
+                if (url) imgEl.src = url;
+            };
+
+            if ('IntersectionObserver' in window) {
+                const io = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            observer.unobserve(entry.target);
+                            loadOne(entry.target);
+                        }
+                    });
+                }, { rootMargin: '250px' });
+                imgs.forEach(img => io.observe(img));
+            } else {
+                imgs.forEach(img => loadOne(img));
+            }
+        };
 
         window.syncSettingsAndStudentsToCloud = function () {
             if (!cloudReady || isApplyingRemote) return;
@@ -2084,24 +2483,16 @@
             setDoc(studentsDocRef, { payload: JSON.stringify(state.students), updatedAt: Date.now() }).catch(() => {});
         };
 
-        // Tách riêng từng ảnh HD (DataURL) thành document media độc lập để không bao giờ chạm giới hạn 1MB Firestore dù gửi 30 link nhiều ảnh
         async function offloadDataUrlToMediaDoc(dataUrl, mediaKey) {
             if (!dataUrl || !dataUrl.startsWith('data:image')) return dataUrl;
             mediaCacheMap[mediaKey] = dataUrl;
+            window.idbSet(`media_${mediaKey}`, dataUrl);
             const mediaDocRef = doc(mediaColRef, mediaKey);
             await setDoc(mediaDocRef, {
                 dataUrl: dataUrl,
                 updatedAt: Date.now()
             });
             return `media://${mediaKey}`;
-        }
-
-        function resolveMediaRef(val) {
-            if (typeof val === 'string' && val.startsWith('media://')) {
-                const key = val.slice('media://'.length);
-                return mediaCacheMap[key] || 'https://placehold.co/250x250/fce7f3/db2777?text=Dang+tai+anh';
-            }
-            return val;
         }
 
         window.saveSingleBatchToCloud = async function (batch) {
@@ -2125,7 +2516,6 @@
                 updatedAt: Date.now()
             });
 
-            // Lưu tuần tự từng batch nhỏ (mỗi lần 4 link) để mạng di động yếu vẫn tải ảnh HD mượt mà, không nghẽn kết nối
             const CHUNK_SIZE = 4;
             for (let i = 0; i < linksList.length; i += CHUNK_SIZE) {
                 const slice = linksList.slice(i, i + CHUNK_SIZE);
@@ -2188,6 +2578,14 @@
             }
         };
 
+        let rebuildTimer = null;
+        function scheduleRebuildBatches() {
+            clearTimeout(rebuildTimer);
+            rebuildTimer = setTimeout(() => {
+                rebuildBatchesFromCloudSnapshots();
+            }, 180);
+        }
+
         function rebuildBatchesFromCloudSnapshots() {
             isApplyingRemote = true;
             try {
@@ -2198,34 +2596,28 @@
                 });
 
                 const assembled = rawBatchDocs.map(header => {
-                    const resolvedHeader = {
-                        ...header,
-                        billImage: resolveMediaRef(header.billImage)
-                    };
-                    if (resolvedHeader.isChunked) {
-                        const chunkItems = (linksByBatch[resolvedHeader.id] || [])
+                    if (header.isChunked) {
+                        const chunkItems = (linksByBatch[header.id] || [])
                             .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
                             .map(x => {
                                 const lnk = x.link;
-                                const resolvedProd = resolveMediaRef(lnk.productImage);
                                 return {
                                     ...lnk,
-                                    productImage: resolvedProd,
                                     variants: (lnk.variants || []).map(v => ({
                                         ...v,
-                                        image: v.image ? resolveMediaRef(v.image) : resolvedProd
+                                        image: v.image || lnk.productImage
                                     }))
                                 };
                             });
-                        return { ...resolvedHeader, links: chunkItems };
+                        return { ...header, links: chunkItems };
                     }
-                    return resolvedHeader;
+                    return header;
                 }).filter(b => Array.isArray(b.links) && b.links.length > 0);
 
                 assembled.sort((a, b) => (b.createdAtTimestamp || 0) - (a.createdAtTimestamp || 0));
                 state.batches = assembled;
                 purgeExpiredCompletedLinks();
-                saveAllToStorage();
+                window.saveLocalOnly();
 
                 if (state.session?.role === 'admin') {
                     renderAdminOrders();
@@ -2298,16 +2690,6 @@
                 }
             }, (err) => console.error('Snapshot students error:', err));
 
-            onSnapshot(mediaColRef, (querySnap) => {
-                querySnap.forEach((docSnap) => {
-                    const data = docSnap.data();
-                    if (data && data.dataUrl) {
-                        mediaCacheMap[docSnap.id] = data.dataUrl;
-                    }
-                });
-                rebuildBatchesFromCloudSnapshots();
-            }, (err) => console.error('Snapshot media error:', err));
-
             onSnapshot(batchesColRef, (querySnap) => {
                 const headers = [];
                 querySnap.forEach((docSnap) => {
@@ -2319,7 +2701,7 @@
                     }
                 });
                 rawBatchDocs = headers;
-                rebuildBatchesFromCloudSnapshots();
+                scheduleRebuildBatches();
             }, (err) => console.error('Snapshot batches error:', err));
 
             onSnapshot(batchLinksColRef, (querySnap) => {
@@ -2337,7 +2719,7 @@
                     }
                 });
                 rawLinkDocs = links;
-                rebuildBatchesFromCloudSnapshots();
+                scheduleRebuildBatches();
             }, (err) => console.error('Snapshot batch links error:', err));
         }
 
@@ -2349,3 +2731,4 @@
     </script>
 </body>
 </html>
+```
