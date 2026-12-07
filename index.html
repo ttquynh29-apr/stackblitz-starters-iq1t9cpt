@@ -21,10 +21,10 @@
             -webkit-tap-highlight-color: transparent;
         }
         .glass-card {
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            box-shadow: 0 10px 30px -5px rgba(236, 72, 153, 0.08), 0 4px 12px -2px rgba(59, 130, 246, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 30px -5px rgba(236, 72, 153, 0.07), 0 4px 12px -2px rgba(59, 130, 246, 0.04);
         }
         .btn-pink {
             background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
@@ -264,7 +264,7 @@
                 <div id="draft-links-container" class="space-y-4"></div>
 
                 <button type="button" onclick="addDraftLink()" class="w-full py-3.5 rounded-2xl border-2 border-dashed border-pink-300 bg-white/70 hover:bg-pink-50 text-pink-600 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all">
-                    <i class="fa-solid fa-plus-circle text-base"></i> Thêm link sản phẩm khác (Tối đa 30 link/lần gửi)
+                    <i class="fa-solid fa-plus-circle text-base"></i> Thêm sản phẩm khác (Tối đa 30 link/lần gửi)
                 </button>
 
                 <!-- Floating Checkout Bar -->
@@ -273,7 +273,7 @@
                         <div class="flex flex-wrap items-center gap-3 sm:gap-5 text-xs">
                             <div>
                                 <span class="text-slate-500">Số lượng:</span>
-                                <b id="bar-link-count" class="text-slate-800">1 link (1 SP)</b>
+                                <b id="bar-link-count" class="text-slate-800">1 SP (1 món)</b>
                             </div>
                             <div>
                                 <span class="text-slate-500">Tổng tiền Tệ:</span>
@@ -721,10 +721,11 @@
             currentBillUrl: '',
             studentOrderFilter: 'ALL',
             adminOrderFilter: 'ALL',
-            bulkMatchedItems: []
+            bulkMatchedItems: [],
+            collapsedBatches: {}
         };
 
-        // --- INDEXEDDB BỀN VỮNG (LƯU PHIÊN + NHÁP + CACHE ẢNH HD) ---
+        // --- INDEXEDDB BỀN VỮNG ---
         const IDB_NAME = 'orderho_persistent_db_v2';
         const IDB_STORE = 'kv_store';
         let idbPromise = null;
@@ -782,7 +783,7 @@
         window.idbSet = idbSet;
         window.idbGet = idbGet;
 
-        // --- SESSION PERSISTENCE (3 LỚP: INDEXEDDB + LOCALSTORAGE + COOKIE 365 NGÀY) ---
+        // --- SESSION PERSISTENCE ---
         window.persistSession = function(sessionObj) {
             try { localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(sessionObj)); } catch (e) {}
             try {
@@ -849,6 +850,32 @@
             const d = new Date();
             const pad = (n) => String(n).padStart(2, '0');
             return `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+        }
+
+        function getPlatformBadgeHtml(url) {
+            const u = (url || '').toLowerCase();
+            if (u.includes('1688.com')) {
+                return '<span class="px-2 py-0.5 rounded-md bg-orange-100 text-orange-700 text-[10px] font-extrabold">1688</span>';
+            }
+            if (u.includes('tmall.com')) {
+                return '<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-extrabold">Tmall</span>';
+            }
+            if (u.includes('taobao.com') || u.includes('tb.cn')) {
+                return '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold">Taobao</span>';
+            }
+            if (u.includes('yangkeduo.com') || u.includes('pinduoduo')) {
+                return '<span class="px-2 py-0.5 rounded-md bg-red-100 text-red-700 text-[10px] font-extrabold">Pinduoduo</span>';
+            }
+            if (u.includes('jd.com')) {
+                return '<span class="px-2 py-0.5 rounded-md bg-red-100 text-red-800 text-[10px] font-extrabold">JD.com</span>';
+            }
+            return '<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-extrabold">Web TQ</span>';
+        }
+
+        function copyTextToClipboard(text, label = 'Đã sao chép!') {
+            if (!text) return;
+            navigator.clipboard?.writeText(text);
+            showToast(label, 'success');
         }
 
         function showToast(message, type = 'info') {
@@ -1103,7 +1130,7 @@
             routeBySession();
         }
 
-        // --- IMAGE UPLOAD & COMPRESSION (HD RÕ NÉT, KHÔNG VỠ ẢNH) ---
+        // --- IMAGE UPLOAD & COMPRESSION ---
         function compressImageToDataURL(file, maxDim = 1080, quality = 0.84) {
             return new Promise((resolve) => {
                 const reader = new FileReader();
@@ -1262,10 +1289,10 @@
             renderStudentPortal();
         }
 
-        // --- DRAFT ORDER BUILDER ---
+        // --- DRAFT ORDER BUILDER (CLEAN & ORGANIZED) ---
         function addDraftLink() {
             if (state.draftLinks.length >= 30) {
-                showToast('Tối đa 30 link cho mỗi lần gửi yêu cầu!', 'error');
+                showToast('Tối đa 30 sản phẩm cho mỗi lần gửi yêu cầu!', 'error');
                 return;
             }
             state.draftLinks.push(createEmptyLinkObj());
@@ -1275,7 +1302,7 @@
 
         function removeDraftLink(idx) {
             if (state.draftLinks.length <= 1) {
-                showToast('Cần ít nhất 1 link sản phẩm!', 'error');
+                showToast('Cần ít nhất 1 sản phẩm!', 'error');
                 return;
             }
             state.draftLinks.splice(idx, 1);
@@ -1335,65 +1362,62 @@
 
         function renderDraftLinks() {
             const container = document.getElementById('draft-links-container');
-            container.innerHTML = state.draftLinks.map((link, lIdx) => `
-                <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4 border border-pink-100/80">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                        <div class="flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-xl bg-pink-500 text-white text-xs font-extrabold flex items-center justify-center">${lIdx + 1}</span>
-                            <h4 class="font-extrabold text-sm text-slate-800">Link sản phẩm #${lIdx + 1}</h4>
+            container.innerHTML = state.draftLinks.map((link, lIdx) => {
+                const numBadge = String(lIdx + 1).padStart(2, '0');
+                return `
+                <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3.5 border border-pink-100/90">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-full bg-pink-500 text-white text-xs font-extrabold flex items-center justify-center shadow-sm">${numBadge}</span>
+                            <h4 class="font-extrabold text-sm text-slate-800">Sản phẩm ${numBadge}</h4>
+                            ${link.url ? getPlatformBadgeHtml(link.url) : ''}
                         </div>
                         ${state.draftLinks.length > 1 ? `
                             <button type="button" onclick="removeDraftLink(${lIdx})" class="text-xs font-bold text-rose-500 hover:bg-rose-50 px-2.5 py-1 rounded-xl">
-                                <i class="fa-solid fa-trash-can mr-1"></i> Xóa link này
+                                <i class="fa-solid fa-trash-can mr-1"></i> Xóa
                             </button>
                         ` : ''}
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-[100px_1fr] gap-3 items-start">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Ảnh sản phẩm chính</label>
-                            <label class="block w-24 h-24 rounded-2xl border-2 border-dashed border-pink-200 bg-slate-50 hover:bg-pink-50 cursor-pointer overflow-hidden flex items-center justify-center relative">
-                                <input type="file" accept="image/*" onchange="handleDraftImageUpload(event, ${lIdx}, null)" class="hidden">
-                                <div id="draft-prod-img-${lIdx}" class="w-full h-full flex items-center justify-center">
-                                    ${link.productImage
-                                        ? `<img src="${link.productImage}" class="w-full h-full object-cover">`
-                                        : `<div class="text-center p-1"><i class="fa-solid fa-camera text-pink-400 text-base"></i><p class="text-[10px] font-bold text-slate-400 mt-0.5">Tải ảnh SP</p></div>`
-                                    }
-                                </div>
-                            </label>
-                        </div>
-                        <div class="space-y-2">
-                            <label class="block text-[11px] font-bold text-slate-600">Đường dẫn Link sản phẩm (Taobao / 1688 / Tmall...) <span class="text-rose-500">*</span></label>
+                    <div class="grid grid-cols-1 sm:grid-cols-[88px_1fr] gap-3 items-center">
+                        <label class="w-22 h-22 sm:w-[88px] sm:h-[88px] rounded-2xl border-2 border-dashed border-pink-200 bg-slate-50 hover:bg-pink-50 cursor-pointer overflow-hidden flex items-center justify-center relative mx-auto sm:mx-0">
+                            <input type="file" accept="image/*" onchange="handleDraftImageUpload(event, ${lIdx}, null)" class="hidden">
+                            <div id="draft-prod-img-${lIdx}" class="w-full h-full flex items-center justify-center">
+                                ${link.productImage
+                                    ? `<img src="${link.productImage}" class="w-full h-full object-cover">`
+                                    : `<div class="text-center p-1"><i class="fa-solid fa-camera text-pink-400 text-base"></i><p class="text-[10px] font-bold text-slate-400 mt-0.5">Ảnh SP</p></div>`
+                                }
+                            </div>
+                        </label>
+                        <div class="space-y-1.5">
+                            <label class="block text-[11px] font-bold text-slate-600">Đường dẫn sản phẩm (Taobao / 1688 / Tmall...) <span class="text-rose-500">*</span></label>
                             <input type="url" value="${link.url}" oninput="updateDraftField(${lIdx}, 'url', this.value)" placeholder="Dán link sản phẩm tại đây..." class="input-soft w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-800">
-                            <p class="text-[11px] text-slate-400">Cùng 1 link nhưng đặt nhiều phân loại thì bấm <b>"+ Thêm phân loại khác"</b> ngay bên dưới.</p>
+                            <p class="text-[11px] text-slate-400">Cùng 1 link nhưng mua nhiều màu/size thì bấm <b>"+ Thêm phân loại"</b> bên dưới.</p>
                         </div>
                     </div>
 
-                    <div class="space-y-2.5 bg-slate-50/90 p-3.5 rounded-2xl border border-slate-100">
-                        <label class="block text-xs font-extrabold text-slate-700">Phân loại cần đặt trong link này:</label>
+                    <div class="space-y-2 bg-slate-50/80 p-3 rounded-2xl border border-slate-100">
+                        <div class="hidden sm:grid sm:grid-cols-[52px_1fr_84px_104px_32px] gap-2.5 px-2 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+                            <span>Ảnh</span>
+                            <span>Phân loại (Màu / Size)</span>
+                            <span class="text-center">Số lượng</span>
+                            <span>Đơn giá (¥)</span>
+                            <span></span>
+                        </div>
                         ${link.variants.map((v, vIdx) => `
-                            <div class="bg-white p-3 rounded-2xl border border-slate-200/80 grid grid-cols-1 sm:grid-cols-[64px_1fr_90px_110px_auto] gap-2.5 items-center">
-                                <label class="w-16 h-16 rounded-xl border border-dashed border-sky-300 bg-sky-50/40 hover:bg-sky-50 cursor-pointer overflow-hidden flex items-center justify-center mx-auto sm:mx-0">
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 grid grid-cols-1 sm:grid-cols-[52px_1fr_84px_104px_32px] gap-2.5 items-center">
+                                <label class="w-13 h-13 sm:w-[52px] sm:h-[52px] rounded-xl border border-dashed border-sky-300 bg-sky-50/40 hover:bg-sky-50 cursor-pointer overflow-hidden flex items-center justify-center mx-auto sm:mx-0">
                                     <input type="file" accept="image/*" onchange="handleDraftImageUpload(event, ${lIdx}, ${vIdx})" class="hidden">
                                     <div id="draft-var-img-${lIdx}-${vIdx}" class="w-full h-full flex items-center justify-center">
                                         ${v.image
                                             ? `<img src="${v.image}" class="w-full h-full object-cover">`
-                                            : `<div class="text-center"><i class="fa-solid fa-image text-sky-400 text-xs"></i><p class="text-[9px] font-bold text-slate-400">Ảnh PL</p></div>`
+                                            : `<div class="text-center"><i class="fa-solid fa-image text-sky-400 text-xs"></i></div>`
                                         }
                                     </div>
                                 </label>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Tên phân loại (Màu / Size)</label>
-                                    <input type="text" value="${v.name}" oninput="updateVariantField(${lIdx}, ${vIdx}, 'name', this.value)" placeholder="VD: Màu hồng / Size M" class="input-soft w-full px-3 py-2 rounded-xl text-xs font-semibold">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Số lượng</label>
-                                    <input type="number" min="1" value="${v.qty}" oninput="updateVariantField(${lIdx}, ${vIdx}, 'qty', this.value)" class="input-soft w-full px-2.5 py-2 rounded-xl text-xs font-bold text-center">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Đơn giá (¥)</label>
-                                    <input type="number" step="0.01" min="0" value="${v.priceRmb}" oninput="updateVariantField(${lIdx}, ${vIdx}, 'priceRmb', this.value)" placeholder="0.00" class="input-soft w-full px-2.5 py-2 rounded-xl text-xs font-bold text-pink-600">
-                                </div>
+                                <input type="text" value="${v.name}" oninput="updateVariantField(${lIdx}, ${vIdx}, 'name', this.value)" placeholder="VD: Màu hồng / Size M" class="input-soft w-full px-3 py-2 rounded-xl text-xs font-semibold">
+                                <input type="number" min="1" value="${v.qty}" oninput="updateVariantField(${lIdx}, ${vIdx}, 'qty', this.value)" class="input-soft w-full px-2 py-2 rounded-xl text-xs font-bold text-center">
+                                <input type="number" step="0.01" min="0" value="${v.priceRmb}" oninput="updateVariantField(${lIdx}, ${vIdx}, 'priceRmb', this.value)" placeholder="0.00" class="input-soft w-full px-2.5 py-2 rounded-xl text-xs font-bold text-pink-600">
                                 <div class="flex justify-end">
                                     ${link.variants.length > 1 ? `
                                         <button type="button" onclick="removeDraftVariant(${lIdx}, ${vIdx})" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 flex items-center justify-center">
@@ -1405,11 +1429,11 @@
                         `).join('')}
 
                         <button type="button" onclick="addDraftVariant(${lIdx})" class="text-xs font-bold text-pink-600 hover:text-pink-700 bg-pink-50 hover:bg-pink-100 px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5">
-                            <i class="fa-solid fa-plus"></i> Thêm phân loại khác cho link này
+                            <i class="fa-solid fa-plus"></i> Thêm phân loại
                         </button>
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
 
             updateCheckoutSummary();
         }
@@ -1445,7 +1469,7 @@
 
         function updateCheckoutSummary() {
             const { linkCount, totalQty, totalRmb, goodsVnd, serviceFee, totalVnd } = calculateDraftTotals();
-            document.getElementById('bar-link-count').textContent = `${linkCount} link (${totalQty} SP)`;
+            document.getElementById('bar-link-count').textContent = `${linkCount} SP (${totalQty} món)`;
             document.getElementById('bar-total-rmb').textContent = `${totalRmb.toFixed(2)} ¥`;
             document.getElementById('bar-goods-vnd').textContent = `(${formatNumber(goodsVnd)}đ)`;
             document.getElementById('bar-service-fee').textContent = serviceFee === 0 ? 'Miễn phí (0đ)' : `${formatNumber(serviceFee)}đ`;
@@ -1456,13 +1480,13 @@
             for (let i = 0; i < state.draftLinks.length; i++) {
                 const l = state.draftLinks[i];
                 if (!l.url.trim()) {
-                    showToast(`Link sản phẩm #${i + 1} chưa nhập đường dẫn URL!`, 'error');
+                    showToast(`Sản phẩm ${String(i + 1).padStart(2, '0')} chưa nhập đường dẫn URL!`, 'error');
                     return;
                 }
                 for (let j = 0; j < l.variants.length; j++) {
                     const v = l.variants[j];
                     if (!v.name.trim() || !(parseFloat(v.priceRmb) > 0)) {
-                        showToast(`Vui lòng điền tên phân loại & đơn giá tệ ở Link #${i + 1}!`, 'error');
+                        showToast(`Vui lòng điền tên phân loại & đơn giá tệ ở Sản phẩm ${String(i + 1).padStart(2, '0')}!`, 'error');
                         return;
                     }
                 }
@@ -1531,6 +1555,7 @@
                 const { totalRmb, goodsVnd, serviceFee, totalVnd } = calculateDraftTotals();
                 const now = new Date();
                 const timeStr = getNowFormatted();
+                const baseTs = Date.now();
 
                 const isWarehouseChanged = Boolean(student.pendingChangeAlert);
                 const prevWarehouseSnap = isWarehouseChanged ? student.previousWarehouse : '';
@@ -1557,11 +1582,13 @@
                     billImage: state.currentBillUrl,
                     batchNote: document.getElementById('batch-note-input').value.trim(),
                     createdAt: timeStr,
-                    createdAtTimestamp: Date.now(),
+                    createdAtTimestamp: baseTs,
                     links: state.draftLinks.map((l, idx) => {
                         const prodImg = l.productImage || 'https://placehold.co/250x250/fce7f3/db2777?text=orderho';
+                        const paddedIdx = String(idx).padStart(3, '0');
                         return {
-                            id: 'LNK-' + Date.now() + '-' + idx,
+                            id: `LNK-${baseTs}-${paddedIdx}`,
+                            orderIndex: idx,
                             url: l.url.trim(),
                             productImage: prodImg,
                             mvd: '',
@@ -1570,7 +1597,7 @@
                             question: '',
                             adminReply: '',
                             variants: l.variants.map((v, vIdx) => ({
-                                id: 'VAR-' + Date.now() + '-' + idx + '-' + vIdx,
+                                id: `VAR-${baseTs}-${paddedIdx}-${String(vIdx).padStart(2, '0')}`,
                                 name: v.name.trim(),
                                 image: v.image || prodImg,
                                 qty: parseInt(v.qty, 10) || 1,
@@ -1590,7 +1617,7 @@
                 idbDel(STORAGE_KEYS.DRAFT);
                 document.getElementById('batch-note-input').value = '';
                 closeCheckoutModal();
-                showToast(`Đã gửi thành công yêu cầu ${newBatch.id} (${newBatch.links.length} link)!`, 'success');
+                showToast(`Đã gửi thành công yêu cầu ${newBatch.id} (${newBatch.links.length} SP)!`, 'success');
                 renderStudentPortal();
                 switchStudentSection('active');
             } catch (err) {
@@ -1616,14 +1643,23 @@
             renderStudentOrders();
         }
 
+        function toggleBatchCollapse(batchId) {
+            state.collapsedBatches[batchId] = !state.collapsedBatches[batchId];
+            if (state.session?.role === 'admin') {
+                renderAdminOrders();
+            } else {
+                renderStudentOrders();
+            }
+        }
+
         function getStatusBadgeHtml(status) {
             if (status === 'DA_DAT') {
-                return '<span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-700 text-[11px] font-extrabold">2. Đã đặt</span>';
+                return '<span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-700 text-[11px] font-extrabold whitespace-nowrap">2. Đã đặt</span>';
             }
             if (status === 'DA_DEN_KHO') {
-                return '<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">3. Đã đến kho</span>';
+                return '<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[11px] font-extrabold whitespace-nowrap">3. Đã đến kho</span>';
             }
-            return '<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-extrabold">1. Chưa đặt</span>';
+            return '<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-extrabold whitespace-nowrap">1. Chưa đặt</span>';
         }
 
         function recalculateBatchTotals(batch) {
@@ -1648,7 +1684,7 @@
                 showToast('Đơn đã được đặt nên không thể tự hủy!', 'error');
                 return;
             }
-            const confirmed = await showCustomConfirm('Bạn chắc chắn muốn hủy link sản phẩm này?');
+            const confirmed = await showCustomConfirm('Bạn chắc chắn muốn hủy sản phẩm này?');
             if (!confirmed) return;
 
             batch.links = batch.links.filter(l => l.id !== linkId);
@@ -1663,7 +1699,7 @@
                 if (typeof window.saveSingleBatchToCloud === 'function') {
                     await window.saveSingleBatchToCloud(batch);
                 }
-                showToast('Đã hủy link và cập nhật lại tổng tiền yêu cầu!', 'info');
+                showToast('Đã hủy sản phẩm và cập nhật lại tổng tiền!', 'info');
             }
             window.saveLocalOnly();
             renderStudentOrders();
@@ -1674,7 +1710,7 @@
             const link = batch?.links.find(l => l.id === linkId);
             if (!link) return;
 
-            const q = await showCustomPrompt('Nhập câu hỏi / yêu cầu hỗ trợ gửi chủ shop cho link này:', link.question || '');
+            const q = await showCustomPrompt('Nhập câu hỏi / yêu cầu hỗ trợ gửi chủ shop cho sản phẩm này:', link.question || '');
             if (q === null) return;
             link.question = q.trim();
             if (typeof window.saveSingleBatchToCloud === 'function') {
@@ -1708,10 +1744,11 @@
 
             const container = document.getElementById('student-orders-list');
             const filteredBatches = myBatches.map(b => {
+                const indexedLinks = (b.links || []).map((l, origIdx) => ({ ...l, _origIdx: origIdx }));
                 const links = state.studentOrderFilter === 'ALL'
-                    ? b.links
-                    : b.links.filter(l => l.status === state.studentOrderFilter);
-                return { ...b, links };
+                    ? indexedLinks
+                    : indexedLinks.filter(l => l.status === state.studentOrderFilter);
+                return { ...b, links, totalOrigLinks: indexedLinks.length };
             }).filter(b => b.links.length > 0);
 
             if (filteredBatches.length === 0) {
@@ -1719,17 +1756,25 @@
                 return;
             }
 
-            container.innerHTML = filteredBatches.map(batch => `
+            container.innerHTML = filteredBatches.map(batch => {
+                const isCollapsed = Boolean(state.collapsedBatches[batch.id]);
+                return `
                 <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3 border border-pink-100">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="font-extrabold text-sm text-slate-800">${batch.id}</span>
-                                <span class="text-[11px] text-slate-400">${batch.createdAt}</span>
+                        <div class="flex items-center gap-2.5">
+                            <button type="button" onclick="toggleBatchCollapse('${batch.id}')" class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-pink-100 text-slate-600 hover:text-pink-600 flex items-center justify-center transition-colors">
+                                <i class="fa-solid ${isCollapsed ? 'fa-chevron-right' : 'fa-chevron-down'} text-xs"></i>
+                            </button>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-extrabold text-sm text-slate-800">${batch.id}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">${batch.links.length} SP</span>
+                                    <span class="text-[11px] text-slate-400">${batch.createdAt}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Kho nhận: <b>${batch.warehouseSnapshot}</b></p>
                             </div>
-                            <p class="text-[11px] text-slate-500 mt-0.5">Kho nhận: <b>${batch.warehouseSnapshot}</b></p>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 ml-auto">
                             <div class="text-right">
                                 <p class="text-xs font-extrabold text-pink-600">${batch.totalRmb.toFixed(2)} ¥ • ${formatNumber(batch.totalVnd)}đ</p>
                                 <p class="text-[10px] text-slate-400">Phí DV: ${formatNumber(batch.serviceFee)}đ</p>
@@ -1740,52 +1785,63 @@
                         </div>
                     </div>
 
-                    <div class="space-y-2.5">
-                        ${batch.links.map((l, idx) => `
-                            <div class="bg-slate-50/90 rounded-2xl p-3.5 border border-slate-200/70 space-y-2.5">
-                                <div class="flex flex-wrap items-start justify-between gap-2">
-                                    <div class="flex items-center gap-2.5">
-                                        ${renderLazyImgTag(l.productImage, 'w-14 h-14 rounded-xl object-cover border border-white shadow-sm cursor-zoom-in', `openLightbox('${l.productImage}')`)}
-                                        <div>
-                                            <div class="flex items-center gap-1.5">
-                                                <span class="text-xs font-extrabold text-slate-800">Link #${idx + 1}</span>
-                                                ${getStatusBadgeHtml(l.status)}
-                                            </div>
-                                            <a href="${l.url}" target="_blank" class="text-[11px] text-sky-600 underline break-all line-clamp-1 mt-0.5">${l.url}</a>
-                                            <div class="mt-1 flex items-center gap-1.5">
-                                                <span class="text-[11px] font-bold text-slate-500">MVD:</span>
-                                                ${l.mvd
-                                                    ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-extrabold tracking-wide">${l.mvd}</span>`
-                                                    : `<span class="text-[11px] italic text-slate-400">Chưa có mã vận đơn</span>`
-                                                }
-                                            </div>
-                                        </div>
+                    <div class="${isCollapsed ? 'hidden' : 'space-y-2.5'}">
+                        ${batch.links.map((l) => {
+                            const itemNo = String((l._origIdx ?? 0) + 1).padStart(2, '0');
+                            const itemTotalRmb = (l.variants || []).reduce((s, v) => s + (Number(v.qty) || 0) * (Number(v.priceRmb) || 0), 0);
+                            return `
+                            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-sm space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-6 h-6 rounded-full bg-pink-100 text-pink-700 text-[11px] font-extrabold flex items-center justify-center">${itemNo}</span>
+                                        ${getPlatformBadgeHtml(l.url)}
+                                        ${getStatusBadgeHtml(l.status)}
+                                        <a href="${l.url}" target="_blank" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold inline-flex items-center gap-1">
+                                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Mở SP
+                                        </a>
                                     </div>
                                     <div class="flex items-center gap-1.5">
-                                        <button onclick="studentAskQuestion('${batch.id}', '${l.id}')" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-600 hover:text-pink-600">
+                                        <span class="text-xs font-extrabold text-pink-600 mr-1">${itemTotalRmb.toFixed(2)} ¥</span>
+                                        <button onclick="studentAskQuestion('${batch.id}', '${l.id}')" class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-pink-50 border border-slate-200 text-[11px] font-bold text-slate-600 hover:text-pink-600">
                                             <i class="fa-regular fa-comment-dots"></i> Hỏi shop
                                         </button>
                                         ${l.status === 'CHUA_DAT' ? `
-                                            <button onclick="studentCancelLink('${batch.id}', '${l.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-600 hover:bg-rose-100">
-                                                Hủy link
+                                            <button onclick="studentCancelLink('${batch.id}', '${l.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-600 hover:bg-rose-100">
+                                                Hủy
                                             </button>
                                         ` : ''}
                                     </div>
                                 </div>
 
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                                    ${l.variants.map(v => {
-                                        const vImg = v.image || l.productImage;
-                                        return `
-                                            <div class="bg-white px-2.5 py-1.5 rounded-xl border border-slate-100 flex items-center gap-2 text-xs">
-                                                ${renderLazyImgTag(vImg, 'w-9 h-9 rounded-lg object-cover cursor-zoom-in', `openLightbox('${vImg}', '${v.name.replace(/'/g, "\\'")}')`)}
-                                                <div class="flex-1 min-w-0">
-                                                    <p class="font-bold text-slate-700 truncate">${v.name}</p>
-                                                    <p class="text-[11px] text-slate-500">SL: <b>${v.qty}</b> × <b class="text-pink-600">${v.priceRmb} ¥</b></p>
-                                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-3 items-start">
+                                    ${renderLazyImgTag(l.productImage, 'w-14 h-14 rounded-xl object-cover border border-slate-200 shadow-sm cursor-zoom-in mx-auto sm:mx-0', `openLightbox('${l.productImage}')`)}
+                                    <div class="space-y-2 min-w-0">
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                            ${l.variants.map(v => {
+                                                const vImg = v.image || l.productImage;
+                                                return `
+                                                    <div class="bg-slate-50/90 px-2.5 py-1.5 rounded-xl border border-slate-200/70 flex items-center gap-2 text-xs">
+                                                        ${renderLazyImgTag(vImg, 'w-8 h-8 rounded-lg object-cover cursor-zoom-in shrink-0', `openLightbox('${vImg}', '${v.name.replace(/'/g, "\\'")}')`)}
+                                                        <div class="flex-1 min-w-0">
+                                                            <p class="font-bold text-slate-700 truncate">${v.name}</p>
+                                                            <p class="text-[11px] text-slate-500">SL: <b>${v.qty}</b> × <b class="text-pink-600">${v.priceRmb} ¥</b></p>
+                                                        </div>
+                                                    </div>
+                                                `;
+                                            }).join('')}
+                                        </div>
+
+                                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="text-[11px] font-bold text-slate-500">Mã vận đơn:</span>
+                                                ${l.mvd
+                                                    ? `<span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-extrabold tracking-wide">${l.mvd}</span>
+                                                       <button type="button" onclick="copyTextToClipboard('${l.mvd}', 'Đã copy MVD: ${l.mvd}')" class="text-[11px] text-sky-600 hover:underline font-bold">Copy</button>`
+                                                    : `<span class="text-[11px] italic text-slate-400">Đang chờ shop cập nhật...</span>`
+                                                }
                                             </div>
-                                        `;
-                                    }).join('')}
+                                        </div>
+                                    </div>
                                 </div>
 
                                 ${(l.question || l.adminReply) ? `
@@ -1795,10 +1851,10 @@
                                     </div>
                                 ` : ''}
                             </div>
-                        `).join('')}
+                        `}).join('')}
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
 
             if (typeof window.hydrateLazyCloudImages === 'function') {
                 window.hydrateLazyCloudImages(container);
@@ -1914,7 +1970,6 @@
 
             resultArea.classList.remove('hidden');
 
-            // Xây dựng bản đồ tra cứu nhanh MVD từ state.batches
             const mvdIndex = {};
             state.batches.forEach(batch => {
                 (batch.links || []).forEach((link, lIdx) => {
@@ -1969,7 +2024,7 @@
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-extrabold">${item.link.mvd}</span>
                                     <span class="text-xs font-extrabold text-slate-800">${item.batch.studentName}</span>
-                                    <span class="text-[11px] text-slate-400">(${item.batch.id} • Link #${item.linkIndex + 1})</span>
+                                    <span class="text-[11px] text-slate-400">(${item.batch.id} • SP ${String(item.linkIndex + 1).padStart(2, '0')})</span>
                                 </div>
                                 <p class="text-[11px] text-slate-500 truncate mt-0.5">${variantSummary || item.link.url}</p>
                             </div>
@@ -2032,7 +2087,7 @@
                 window.saveLocalOnly();
                 closeBulkMvdModal();
                 renderAdminOrders();
-                showToast(`Đã chuyển thành công ${toUpdate.length} link sang "3. Đã đến kho"!`, 'success');
+                showToast(`Đã chuyển thành công ${toUpdate.length} sản phẩm sang "3. Đã đến kho"!`, 'success');
             } catch (err) {
                 console.error('Lỗi cập nhật hàng loạt MVD:', err);
                 showToast('Có lỗi khi đồng bộ Cloud, vui lòng thử lại!', 'error');
@@ -2071,14 +2126,14 @@
                 await window.saveSingleBatchToCloud(batch);
             }
             window.saveLocalOnly();
-            showToast(`Đã cập nhật Link (${newMvd || 'Chưa MVD'})!`, 'success');
+            showToast(`Đã lưu cập nhật (${newMvd || 'Chưa MVD'})!`, 'success');
             renderAdminOrders();
         }
 
         async function adminDeleteSingleLink(batchId, linkId) {
             const batchIdx = state.batches.findIndex(b => b.id === batchId);
             if (batchIdx === -1) return;
-            const confirmed = await showCustomConfirm('Admin xác nhận xóa link sản phẩm này khỏi yêu cầu?');
+            const confirmed = await showCustomConfirm('Admin xác nhận xóa sản phẩm này khỏi yêu cầu?');
             if (!confirmed) return;
 
             const batch = state.batches[batchIdx];
@@ -2095,7 +2150,7 @@
                 if (typeof window.saveSingleBatchToCloud === 'function') {
                     await window.saveSingleBatchToCloud(batch);
                 }
-                showToast('Đã xóa link & tính lại tổng yêu cầu!', 'info');
+                showToast('Đã xóa sản phẩm & tính lại tổng yêu cầu!', 'info');
             }
             window.saveLocalOnly();
             renderAdminOrders();
@@ -2118,7 +2173,8 @@
             const container = document.getElementById('admin-orders-list');
 
             const filtered = state.batches.map(b => {
-                const links = b.links.filter(l => {
+                const indexedLinks = (b.links || []).map((l, origIdx) => ({ ...l, _origIdx: origIdx }));
+                const links = indexedLinks.filter(l => {
                     const matchStatus = state.adminOrderFilter === 'ALL' || l.status === state.adminOrderFilter;
                     if (!matchStatus) return false;
                     if (!keyword) return true;
@@ -2129,7 +2185,7 @@
                         (l.mvd && l.mvd.toLowerCase().includes(keyword))
                     );
                 });
-                return { ...b, links };
+                return { ...b, links, totalOrigLinks: indexedLinks.length };
             }).filter(b => b.links.length > 0);
 
             if (filtered.length === 0) {
@@ -2137,20 +2193,28 @@
                 return;
             }
 
-            container.innerHTML = filtered.map(batch => `
+            container.innerHTML = filtered.map(batch => {
+                const isCollapsed = Boolean(state.collapsedBatches[batch.id]);
+                return `
                 <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3 border border-sky-100">
                     <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
-                        <div class="space-y-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-extrabold text-sm sm:text-base text-slate-800">${batch.id}</span>
-                                <span class="px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700 text-xs font-bold">${batch.studentName} • ${batch.studentPhone}</span>
-                                <span class="text-[11px] text-slate-400">${batch.createdAt}</span>
+                        <div class="flex items-start gap-2.5">
+                            <button type="button" onclick="toggleBatchCollapse('${batch.id}')" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-600 flex items-center justify-center mt-0.5 shrink-0 transition-colors">
+                                <i class="fa-solid ${isCollapsed ? 'fa-chevron-right' : 'fa-chevron-down'} text-xs"></i>
+                            </button>
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-extrabold text-sm sm:text-base text-slate-800">${batch.id}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700 text-xs font-bold">${batch.studentName} • ${batch.studentPhone}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold">${batch.links.length}/${batch.totalOrigLinks} SP</span>
+                                    <span class="text-[11px] text-slate-400">${batch.createdAt}</span>
+                                </div>
+                                <p class="text-xs text-slate-600">
+                                    <i class="fa-solid fa-warehouse text-sky-500 mr-1"></i> Kho nhận: <b>${batch.warehouseSnapshot}</b>
+                                    ${batch.warehouseChanged ? `<span class="ml-1.5 px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Mới đổi kho!</span>` : ''}
+                                </p>
+                                ${batch.batchNote ? `<p class="text-xs text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg inline-block"><b>Ghi chú HV:</b> ${batch.batchNote}</p>` : ''}
                             </div>
-                            <p class="text-xs text-slate-600">
-                                <i class="fa-solid fa-warehouse text-sky-500 mr-1"></i> Kho nhận: <b>${batch.warehouseSnapshot}</b>
-                                ${batch.warehouseChanged ? `<span class="ml-1.5 px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Mới đổi kho!</span>` : ''}
-                            </p>
-                            ${batch.batchNote ? `<p class="text-xs text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg inline-block"><b>Ghi chú HV:</b> ${batch.batchNote}</p>` : ''}
                         </div>
 
                         <div class="flex items-center gap-2 ml-auto">
@@ -2167,64 +2231,72 @@
                         </div>
                     </div>
 
-                    <div class="space-y-3">
-                        ${batch.links.map((l, idx) => `
-                            <div class="bg-slate-50/90 rounded-2xl p-3.5 border border-slate-200/80 space-y-3">
-                                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                                    <div class="flex items-start gap-3">
-                                        ${renderLazyImgTag(l.productImage, 'w-16 h-16 rounded-xl object-cover border border-white shadow-sm cursor-zoom-in shrink-0', `openLightbox('${l.productImage}')`)}
-                                        <div class="space-y-1 min-w-0">
-                                            <div class="flex items-center gap-2">
-                                                <span class="font-extrabold text-xs text-slate-800">Link #${idx + 1}</span>
-                                                ${getStatusBadgeHtml(l.status)}
-                                            </div>
-                                            <a href="${l.url}" target="_blank" class="text-xs text-sky-600 font-semibold underline break-all block">${l.url}</a>
-                                        </div>
+                    <div class="${isCollapsed ? 'hidden' : 'space-y-3'}">
+                        ${batch.links.map((l) => {
+                            const itemNo = String((l._origIdx ?? 0) + 1).padStart(2, '0');
+                            const itemTotalRmb = (l.variants || []).reduce((s, v) => s + (Number(v.qty) || 0) * (Number(v.priceRmb) || 0), 0);
+                            return `
+                            <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm space-y-3">
+                                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="w-7 h-7 rounded-full bg-sky-500 text-white text-xs font-extrabold flex items-center justify-center shadow-sm">${itemNo}</span>
+                                        ${getPlatformBadgeHtml(l.url)}
+                                        ${getStatusBadgeHtml(l.status)}
+                                        <a href="${l.url}" target="_blank" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold inline-flex items-center gap-1">
+                                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Mở link đặt
+                                        </a>
+                                        <button type="button" onclick="copyTextToClipboard('${l.url.replace(/'/g, "\\'")}', 'Đã copy link SP ${itemNo}!')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold inline-flex items-center gap-1">
+                                            <i class="fa-regular fa-copy text-[10px]"></i> Copy link
+                                        </button>
+                                        <span class="text-xs font-extrabold text-pink-600 ml-1">${itemTotalRmb.toFixed(2)} ¥</span>
                                     </div>
 
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <input type="text" id="mvd-${l.id}" value="${l.mvd || ''}" placeholder="Nhập mã vận đơn (MVD)..." class="input-soft px-3 py-2 rounded-xl text-xs font-bold text-emerald-700 w-44">
-                                        <select id="status-${l.id}" class="input-soft px-2.5 py-2 rounded-xl text-xs font-bold">
+                                        <input type="text" id="mvd-${l.id}" value="${l.mvd || ''}" placeholder="Nhập MVD..." class="input-soft px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-700 w-40 sm:w-44">
+                                        <select id="status-${l.id}" class="input-soft px-2.5 py-1.5 rounded-xl text-xs font-bold">
                                             <option value="CHUA_DAT" ${l.status === 'CHUA_DAT' ? 'selected' : ''}>1. Chưa đặt</option>
                                             <option value="DA_DAT" ${l.status === 'DA_DAT' ? 'selected' : ''}>2. Đã đặt</option>
                                             <option value="DA_DEN_KHO" ${l.status === 'DA_DEN_KHO' ? 'selected' : ''}>3. Đã đến kho</option>
                                         </select>
-                                        <button onclick="adminUpdateLinkMvdAndStatus('${batch.id}', '${l.id}')" class="btn-blue px-3.5 py-2 rounded-xl text-xs font-bold">
+                                        <button onclick="adminUpdateLinkMvdAndStatus('${batch.id}', '${l.id}')" class="btn-blue px-3.5 py-1.5 rounded-xl text-xs font-bold">
                                             Lưu
                                         </button>
-                                        <button onclick="adminDeleteSingleLink('${batch.id}', '${l.id}')" title="Xóa link này" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-500 flex items-center justify-center">
+                                        <button onclick="adminDeleteSingleLink('${batch.id}', '${l.id}')" title="Xóa sản phẩm này" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-500 flex items-center justify-center">
                                             <i class="fa-solid fa-xmark text-xs"></i>
                                         </button>
                                     </div>
                                 </div>
 
-                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                                    ${l.variants.map(v => {
-                                        const vImg = v.image || l.productImage;
-                                        return `
-                                            <div class="bg-white p-2 rounded-xl border border-slate-200/70 flex items-center gap-2.5 text-xs">
-                                                ${renderLazyImgTag(vImg, 'w-11 h-11 rounded-lg object-cover cursor-zoom-in shrink-0', `openLightbox('${vImg}', '${v.name.replace(/'/g, "\\'")}')`)}
-                                                <div class="min-w-0 flex-1">
-                                                    <p class="font-bold text-slate-800 truncate">${v.name}</p>
-                                                    <p class="text-[11px] text-slate-500">SL: <b class="text-slate-800">${v.qty}</b> × <b class="text-pink-600">${v.priceRmb} ¥</b> = <b>${(v.qty * v.priceRmb).toFixed(2)} ¥</b></p>
+                                <div class="grid grid-cols-1 sm:grid-cols-[64px_1fr] gap-3 items-start">
+                                    ${renderLazyImgTag(l.productImage, 'w-16 h-16 rounded-xl object-cover border border-slate-200 shadow-sm cursor-zoom-in mx-auto sm:mx-0', `openLightbox('${l.productImage}')`)}
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                                        ${l.variants.map(v => {
+                                            const vImg = v.image || l.productImage;
+                                            return `
+                                                <div class="bg-slate-50/90 p-2 rounded-xl border border-slate-200/70 flex items-center gap-2.5 text-xs">
+                                                    ${renderLazyImgTag(vImg, 'w-10 h-10 rounded-lg object-cover cursor-zoom-in shrink-0', `openLightbox('${vImg}', '${v.name.replace(/'/g, "\\'")}')`)}
+                                                    <div class="min-w-0 flex-1">
+                                                        <p class="font-bold text-slate-800 truncate">${v.name}</p>
+                                                        <p class="text-[11px] text-slate-500">SL: <b class="text-slate-800">${v.qty}</b> × <b class="text-pink-600">${v.priceRmb} ¥</b> = <b>${(v.qty * v.priceRmb).toFixed(2)} ¥</b></p>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        `;
-                                    }).join('')}
+                                            `;
+                                        }).join('')}
+                                    </div>
                                 </div>
 
                                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
                                     ${l.question ? `<div class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900"><b>HV hỏi:</b> ${l.question}</div>` : ''}
                                     <div class="flex-1 flex items-center gap-2">
-                                        <input type="text" id="reply-${l.id}" value="${l.adminReply || ''}" placeholder="Phản hồi / Ghi chú cho học viên ở link này..." class="input-soft flex-1 px-3 py-1.5 rounded-xl text-xs">
+                                        <input type="text" id="reply-${l.id}" value="${l.adminReply || ''}" placeholder="Phản hồi / Ghi chú cho học viên ở sản phẩm này..." class="input-soft flex-1 px-3 py-1.5 rounded-xl text-xs">
                                         <button onclick="adminUpdateLinkMvdAndStatus('${batch.id}', '${l.id}')" class="px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-600 text-xs font-bold">Gửi</button>
                                     </div>
                                 </div>
                             </div>
-                        `).join('')}
+                        `}).join('')}
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
 
             if (typeof window.hydrateLazyCloudImages === 'function') {
                 window.hydrateLazyCloudImages(container);
@@ -2373,7 +2445,7 @@
         }
     </script>
 
-    <!-- ==================== 6. FIREBASE REALTIME CLOUD SYNC (LAZY MEDIA + DEBOUNCED RENDER) ==================== -->
+    <!-- ==================== 6. FIREBASE REALTIME CLOUD SYNC (STABLE ORDERING + LAZY MEDIA) ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -2521,6 +2593,7 @@
                 const slice = linksList.slice(i, i + CHUNK_SIZE);
                 await Promise.all(slice.map(async (link, localIdx) => {
                     const idx = i + localIdx;
+                    const stableOrder = typeof link.orderIndex === 'number' ? link.orderIndex : idx;
                     const prodImgRef = await offloadDataUrlToMediaDoc(link.productImage, `${batch.id}__${link.id}__prod`);
                     const processedVariants = await Promise.all((link.variants || []).map(async (v, vIdx) => {
                         const varImgRef = (v.image && v.image === link.productImage)
@@ -2531,6 +2604,7 @@
 
                     const cleanLink = {
                         ...link,
+                        orderIndex: stableOrder,
                         productImage: prodImgRef,
                         variants: processedVariants
                     };
@@ -2539,7 +2613,7 @@
                     return setDoc(linkDocRef, {
                         batchId: batch.id,
                         linkId: link.id,
-                        orderIndex: idx,
+                        orderIndex: stableOrder,
                         payload: JSON.stringify(cleanLink),
                         updatedAt: Date.now()
                     });
@@ -2597,8 +2671,18 @@
 
                 const assembled = rawBatchDocs.map(header => {
                     if (header.isChunked) {
+                        const headerOrderMap = new Map();
+                        if (Array.isArray(header.linkIds)) {
+                            header.linkIds.forEach((lid, idx) => headerOrderMap.set(lid, idx));
+                        }
+
                         const chunkItems = (linksByBatch[header.id] || [])
-                            .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
+                            .sort((a, b) => {
+                                const ordA = headerOrderMap.has(a.link?.id) ? headerOrderMap.get(a.link.id) : (a.orderIndex ?? 9999);
+                                const ordB = headerOrderMap.has(b.link?.id) ? headerOrderMap.get(b.link.id) : (b.orderIndex ?? 9999);
+                                if (ordA !== ordB) return ordA - ordB;
+                                return String(a.link?.id || '').localeCompare(String(b.link?.id || ''));
+                            })
                             .map(x => {
                                 const lnk = x.link;
                                 return {
