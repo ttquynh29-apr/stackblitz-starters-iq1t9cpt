@@ -38,7 +38,6 @@
             -webkit-text-size-adjust: 100%;
         }
 
-        /* Chặn trình duyệt điện thoại tự động ép Dark Mode lên nền & chữ */
         @media (prefers-color-scheme: dark) {
             html, body {
                 background-color: #fdf8fa !important;
@@ -54,7 +53,6 @@
             font-family: 'Quicksand', sans-serif;
         }
 
-        /* Bảng màu Pastel Hồng Phấn - Vàng Nhạt - Xanh Mây */
         .pastel-hero-gradient {
             background: linear-gradient(135deg, #f9a8d4 0%, #fde68a 52%, #bae6fd 100%);
         }
@@ -75,21 +73,19 @@
             box-shadow: 0 4px 20px -4px rgba(244, 114, 182, 0.08);
         }
 
-        /* Màn hình đăng nhập dùng trực tiếp ảnh gốc 14876.jpg: bầu trời phía trên, giàn hoa phía dưới */
         .login-floral-bg {
-            background-color: #7ab3dc;
-            background-image: url('14876.jpg');
+            background: linear-gradient(160deg, #e0f2fe 0%, #fdf2f8 50%, #fef9c3 100%);
             background-size: cover;
             background-position: bottom center;
             background-repeat: no-repeat;
         }
 
         .glass-login-panel {
-            background: rgba(255, 255, 255, 0.82) !important;
+            background: rgba(255, 255, 255, 0.88) !important;
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1.5px solid rgba(255, 255, 255, 0.92);
-            box-shadow: 0 18px 40px -10px rgba(30, 58, 95, 0.22);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 18px 40px -10px rgba(244, 114, 182, 0.16);
         }
 
         ::-webkit-scrollbar {
@@ -190,8 +186,8 @@
         </div>
     </div>
 
-    <!-- ==================== 1. FLORAL PASTEL LOGIN SCREEN ==================== -->
-    <div id="login-screen" class="min-h-screen login-floral-bg flex flex-col items-center justify-start pt-6 sm:pt-10 pb-36 px-4">
+    <!-- ==================== 1. PASTEL LOGIN SCREEN ==================== -->
+    <div id="login-screen" class="min-h-screen login-floral-bg flex flex-col items-center justify-center py-8 px-4">
         <div class="w-full max-w-md glass-login-panel rounded-3xl overflow-hidden transition-all">
             <!-- Brand Header -->
             <div class="pt-6 pb-4 px-6 text-center relative">
@@ -264,7 +260,7 @@
 
             <!-- Footer Add to Home Screen Tip -->
             <div class="px-6 pb-4 text-center">
-                <button type="button" onclick="openPwaGuideModal()" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 hover:text-pink-600 bg-white/85 px-3 py-1 rounded-full border border-white transition-colors">
+                <button type="button" onclick="openPwaGuideModal()" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600 hover:text-pink-600 bg-white/85 px-3 py-1 rounded-full border border-pink-100 transition-colors">
                     <i class="fa-solid fa-mobile-screen text-pink-500"></i> Ghim orderho ra màn hình chính điện thoại
                 </button>
             </div>
@@ -288,7 +284,7 @@
                         <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
                             <span class="font-semibold text-slate-700" id="header-student-name">Học viên</span>
                             <span>•</span>
-                            <span id="header-student-phone">0912345678</span>
+                            <span id="header-student-phone"></span>
                         </div>
                     </div>
                 </div>
@@ -533,7 +529,7 @@
                         <div class="pt-1 text-slate-700 bg-white p-2.5 rounded-xl border border-pink-100 space-y-1">
                             <div id="modal-bank-details" class="whitespace-pre-line font-medium text-slate-700"></div>
                             <div class="pt-1 border-t border-slate-100 flex items-center justify-between gap-2">
-                                <span>Nội dung CK: <b class="text-pink-600" id="modal-transfer-note">ORDERHO 0912345678</b></span>
+                                <span>Nội dung CK: <b class="text-pink-600" id="modal-transfer-note">ORDERHO</b></span>
                                 <button type="button" onclick="copyText(document.getElementById('modal-transfer-note').textContent, 'Đã copy nội dung CK!')" class="text-[10px] font-bold bg-pink-100 text-pink-700 px-2 py-0.5 rounded-lg">Copy</button>
                             </div>
                         </div>
@@ -588,7 +584,7 @@
                     <div class="flex flex-wrap gap-1.5">
                         <button type="button" onclick="setQuickQuestion('Quá 3 ngày chưa thấy shop phát hàng / có MVĐ ạ')" class="text-[11px] bg-pink-50 hover:bg-pink-100 text-pink-700 px-2.5 py-1 rounded-xl border border-pink-200">Chưa có MVĐ</button>
                         <button type="button" onclick="setQuickQuestion('Nhờ chị check giúp em xem bao giờ shop gửi ạ')" class="text-[11px] bg-sky-50 hover:bg-sky-100 text-sky-700 px-2.5 py-1 rounded-xl border border-sky-200">Hỏi tiến độ</button>
-                        <button type="button" onclick="setQuickQuestion('Đơn này em muốn hủy / đổi phân loại có kịp không ạ?')" class="text-[11px] bg-amber-50 hover:bg-amber-100 text-amber-700 px-2.5 py-1 rounded-xl border border-amber-200">Hủy / Đổi phân loại</button>
+                        <button type="button" onclick="setQuickQuestion('Đơn này em đổi ý muốn xin hủy với shop TQ, nhờ chị báo shop giúp em với ạ!')" class="text-[11px] bg-amber-50 hover:bg-amber-100 text-amber-700 px-2.5 py-1 rounded-xl border border-amber-200">Xin hủy đơn đã đặt</button>
                     </div>
                 </div>
                 <div>
@@ -943,16 +939,16 @@
                             <!-- Login Background Image Configuration -->
                             <div class="p-3 bg-pink-50/40 rounded-2xl border border-pink-100 space-y-2">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[11px] font-bold text-slate-700"><i class="fa-solid fa-image text-pink-500 mr-1"></i>Ảnh nền màn hình đăng nhập (Mặc định: ảnh hoa gốc 14876.jpg)</span>
+                                    <span class="text-[11px] font-bold text-slate-700"><i class="fa-solid fa-image text-pink-500 mr-1"></i>Ảnh nền màn hình đăng nhập (Tùy chọn)</span>
                                     <div class="flex items-center gap-1.5">
                                         <label class="px-2.5 py-1 bg-white hover:bg-pink-50 text-pink-600 border border-pink-200 text-[11px] font-bold rounded-xl cursor-pointer transition-colors">
-                                            <i class="fa-solid fa-upload mr-1"></i> Tải ảnh khác
+                                            <i class="fa-solid fa-upload mr-1"></i> Tải ảnh nền
                                             <input type="file" accept="image/*" class="hidden" onchange="handleAdminLoginBgUpload(event)">
                                         </label>
-                                        <button type="button" onclick="resetDefaultLoginBg()" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold rounded-xl">Mặc định</button>
+                                        <button type="button" onclick="resetDefaultLoginBg()" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold rounded-xl">Nền Pastel</button>
                                     </div>
                                 </div>
-                                <input type="text" id="cfg-login-bg" placeholder="14876.jpg hoặc dán URL ảnh Cloudinary..." class="w-full px-3 py-1.5 bg-white border border-pink-200 rounded-xl text-xs font-mono text-slate-700">
+                                <input type="text" id="cfg-login-bg" placeholder="Để trống dùng nền Pastel dịu nhẹ hoặc dán URL ảnh..." class="w-full px-3 py-1.5 bg-white border border-pink-200 rounded-xl text-xs font-mono text-slate-700">
                             </div>
 
                             <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-slate-100">
@@ -993,10 +989,7 @@
                         <!-- Dynamic Blocks Editor List -->
                         <div id="admin-guide-blocks-editor" class="space-y-3"></div>
                         
-                        <div class="pt-3 border-t border-pink-100 flex flex-wrap items-center justify-between gap-3">
-                            <button type="button" onclick="resetDemoData()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded-2xl transition-colors">
-                                <i class="fa-solid fa-rotate-left mr-1"></i> Khôi phục dữ liệu mẫu
-                            </button>
+                        <div class="pt-3 border-t border-pink-100 flex flex-wrap items-center justify-end gap-3">
                             <button type="button" onclick="saveSystemSettings()" class="px-6 py-2.5 pastel-btn-primary text-xs sm:text-sm font-bold rounded-2xl shadow-md transition-all">
                                 <i class="fa-solid fa-floppy-disk mr-1.5"></i> Lưu toàn bộ cấu hình & Hướng dẫn
                             </button>
@@ -1031,26 +1024,18 @@
             if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
         })();
 
-        // --- 1. CONSTANTS & STORAGE KEYS ---
+        // --- 1. CONSTANTS & STORAGE KEYS (CLEAN PRODUCTION V6) ---
         const STORAGE_KEYS = {
-            SETTINGS: 'orderho_settings_v5',
-            STUDENTS: 'orderho_students_v5',
-            BATCHES: 'orderho_batches_v5',
-            SESSION: 'orderho_session_v5'
+            SETTINGS: 'orderho_settings_v6',
+            STUDENTS: 'orderho_students_v6',
+            BATCHES: 'orderho_batches_v6',
+            SESSION: 'orderho_session_v6'
         };
 
         const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
         const MOCK_IMAGES = {
-            qrDefault: 'https://placehold.co/300x300/ffffff/db2777?text=VIETQR+ORDERHO%0AMB+BANK+999988886666',
-            product1: 'https://placehold.co/300x300/fce7f3/db2777?text=Ao+Cardigan+Pastel',
-            variant1a: 'https://placehold.co/200x200/fbcfe8/be185d?text=Hong+Phan+Size+M',
-            variant1b: 'https://placehold.co/200x200/e0f2fe/0369a1?text=Xanh+May+Size+L',
-            product2: 'https://placehold.co/300x300/fef3c7/b45309?text=Tui+Canvas+1688',
-            variant2a: 'https://placehold.co/200x200/fef9c3/854d0e?text=Mau+Kem+Sua',
-            bill1: 'https://placehold.co/400x600/ecfdf5/059669?text=BILL+CHUYEN+KHOAN%0AORDERHO+THANH+CONG',
-            guideStep1: 'https://placehold.co/720x360/e0f2fe/0369a1?text=Minh+hoa+Buoc+1%3A+Dan+dia+chi+kho+TQ+1+lan+duy+nhat',
-            guideStep2: 'https://placehold.co/720x360/fce7f3/db2777?text=Minh+hoa+Buoc+2%3A+Chon+phan+loai+%26+Tai+Bill+CK+chung'
+            qrDefault: 'https://placehold.co/300x300/ffffff/db2777?text=VIETQR+ORDERHO%0AMB+BANK+999988886666'
         };
 
         const DEFAULT_GUIDE_BLOCKS = [
@@ -1062,24 +1047,12 @@
             },
             {
                 id: 'GB-2',
-                type: 'image',
-                url: MOCK_IMAGES.guideStep1,
-                caption: 'Hình minh họa: Khung lưu thông tin kho nhận hàng mặc định của học viên'
-            },
-            {
-                id: 'GB-3',
                 type: 'text',
                 title: 'Bước 2: Tạo yêu cầu đặt hộ (Nhiều Link / Nhiều Phân loại) & Chuyển khoản',
                 content: '• Vào tab "Tạo yêu cầu mới", dán link Taobao / 1688 / Pinduoduo, tải ảnh sản phẩm, ảnh phân loại, số lượng và đơn giá tệ.\n• Nếu cùng 1 link mua nhiều màu/size, bấm "+ Thêm phân loại khác". Nếu mua link khác, bấm "+ Thêm link mới". Hệ thống sẽ tự cộng phí dịch vụ tương ứng theo tổng số link.\n• Bấm "Xác nhận gửi toàn bộ yêu cầu", chuyển khoản tổng tiền (Tiền hàng + Phí dịch vụ) và tải lên 1 ảnh Bill chuyển khoản chung.'
             },
             {
-                id: 'GB-4',
-                type: 'image',
-                url: MOCK_IMAGES.guideStep2,
-                caption: 'Hình minh họa: Thêm nhiều phân loại trên cùng 1 link và theo dõi MVĐ nội địa'
-            },
-            {
-                id: 'GB-5',
+                id: 'GB-3',
                 type: 'text',
                 title: 'Bước 3: Theo dõi Mã vận đơn (MVĐ) & Lịch sử lưu kho 30 ngày',
                 content: 'Sau khi shop phát hàng, Admin sẽ gắn MVĐ vào từng link ở tab "Đơn đang xử lý" để bạn copy dán vào app ký gửi. Khi hàng ký nhận tới kho TQ, đơn sẽ tự chuyển sang tab "Lịch sử 30 ngày" để bạn thoải mái đối chiếu.'
@@ -1095,152 +1068,19 @@
             bankInfo: 'MB Bank: 999988886666\nChủ TK: DICH VU ORDER HO',
             transferPrefix: 'ORDERHO',
             qrImage: MOCK_IMAGES.qrDefault,
-            loginBgImage: '14876.jpg',
+            loginBgImage: '',
             cloudName: '',
             uploadPreset: '',
-            announcementEnabled: true,
+            announcementEnabled: false,
             announcementType: 'warning',
-            announcementText: '✨ Chào mừng các bạn đến với cổng đặt hộ orderho! Nếu biên có tình trạng kiểm hóa chậm hoặc Admin nghỉ phép, thông báo mới nhất sẽ hiển thị ngay tại khung này nhé.',
-            announcementUpdatedAt: '07/12/2026 08:00',
+            announcementText: '',
+            announcementUpdatedAt: '',
             guideBlocks: JSON.parse(JSON.stringify(DEFAULT_GUIDE_BLOCKS))
         };
 
-        const DEFAULT_STUDENTS = {
-            '0912345678': {
-                phone: '0912345678',
-                name: 'Minh Anh (HV K12)',
-                password: '123456',
-                warehouse: '收货人: Minh Anh (KH-MA01)\n手机号码: 13800138999\n所在地区: 广西壮族自治区 崇左市 凭祥市 凭祥镇\n详细地址: 广西凭祥市皇龙居12栋8号仓 (Mã KH-MA01)',
-                previousWarehouse: '',
-                warehouseChangedAt: '',
-                pendingChangeAlert: false
-            },
-            '0987654321': {
-                phone: '0987654321',
-                name: 'Hoàng Nam (HV K14)',
-                password: '123456',
-                warehouse: '收货人: Hoang Nam (HN-886)\n手机号码: 13922446688\n所在地区: 广东省 广州市 白云区 石井街道\n详细地址: 广州市白云区石井镇凰岗物流园B区15号 (HN-886)',
-                previousWarehouse: '收货人: Hoang Nam (HN-OLD)\n手机号码: 13922446688\n详细地址: 广西凭祥市旧仓库88号',
-                warehouseChangedAt: '07/12/2026 08:25',
-                pendingChangeAlert: false
-            }
-        };
-
-        const DEFAULT_BATCHES = [
-            {
-                id: 'OH-261207-01',
-                studentPhone: '0912345678',
-                studentName: 'Minh Anh (HV K12)',
-                warehouseSnapshot: '收货人: Minh Anh (KH-MA01)\n手机号码: 13800138999\n所在地区: 广西壮族自治区 崇左市 凭祥市 凭祥镇\n详细地址: 广西凭祥市皇龙居12栋8号仓 (Mã KH-MA01)',
-                warehouseChanged: false,
-                previousWarehouseSnapshot: '',
-                warehouseChangedTime: '',
-                exchangeRate: 3650,
-                totalRmb: 345.00,
-                goodsVnd: 1259250,
-                serviceFee: 5000,
-                isFreeService: false,
-                totalVnd: 1264250,
-                billImage: MOCK_IMAGES.bill1,
-                batchNote: 'Nhờ chị dặn shop đóng gói kỹ giúp em nhé ạ',
-                createdAt: '07/12/2026 08:15',
-                links: [
-                    {
-                        id: 'LNK-101',
-                        url: 'https://item.taobao.com/item.htm?id=748392019283',
-                        productImage: MOCK_IMAGES.product1,
-                        mvd: 'SF1428990123456',
-                        status: 'DA_DAT',
-                        arrivedAtTimestamp: null,
-                        question: '',
-                        adminReply: '',
-                        variants: [
-                            { id: 'VAR-1', name: 'Hồng phấn - Size M', image: MOCK_IMAGES.variant1a, qty: 1, priceRmb: 125.00 },
-                            { id: 'VAR-2', name: 'Xanh mây - Size L', image: MOCK_IMAGES.variant1b, qty: 1, priceRmb: 130.00 }
-                        ]
-                    },
-                    {
-                        id: 'LNK-102',
-                        url: 'https://detail.1688.com/offer/689201928374.html',
-                        productImage: MOCK_IMAGES.product2,
-                        mvd: '',
-                        status: 'CHUA_DAT',
-                        arrivedAtTimestamp: null,
-                        question: 'Chị ơi link túi này đặt giúp em bản dây da kem sữa nhé ạ!',
-                        adminReply: '',
-                        variants: [
-                            { id: 'VAR-3', name: 'Màu kem sữa bản dây da', image: MOCK_IMAGES.variant2a, qty: 1, priceRmb: 90.00 }
-                        ]
-                    }
-                ]
-            },
-            {
-                id: 'OH-261206-02',
-                studentPhone: '0912345678',
-                studentName: 'Minh Anh (HV K12)',
-                warehouseSnapshot: '收货人: Minh Anh (KH-MA01)\n手机号码: 13800138999\n所在地区: 广西壮族自治区 崇左市 凭祥市 凭祥镇\n详细地址: 广西凭祥市皇龙居12栋8号仓 (Mã KH-MA01)',
-                warehouseChanged: false,
-                previousWarehouseSnapshot: '',
-                warehouseChangedTime: '',
-                exchangeRate: 3650,
-                totalRmb: 150.00,
-                goodsVnd: 547500,
-                serviceFee: 5000,
-                isFreeService: false,
-                totalVnd: 552500,
-                billImage: MOCK_IMAGES.bill1,
-                batchNote: '',
-                createdAt: '05/12/2026 14:20',
-                links: [
-                    {
-                        id: 'LNK-105',
-                        url: 'https://item.taobao.com/item.htm?id=662288990011',
-                        productImage: MOCK_IMAGES.product2,
-                        mvd: 'YT7483920192834',
-                        status: 'DA_DEN_KHO',
-                        arrivedAtTimestamp: Date.now() - (2 * 24 * 60 * 60 * 1000),
-                        question: '',
-                        adminReply: '',
-                        variants: [
-                            { id: 'VAR-105', name: 'Set phụ kiện tóc pastel', image: MOCK_IMAGES.variant1a, qty: 2, priceRmb: 75.00 }
-                        ]
-                    }
-                ]
-            },
-            {
-                id: 'OH-261207-03',
-                studentPhone: '0987654321',
-                studentName: 'Hoàng Nam (HV K14)',
-                warehouseSnapshot: '收货人: Hoang Nam (HN-886)\n手机号码: 13922446688\n所在地区: 广东省 广州市 白云区 石井街道\n详细地址: 广州市白云区石井镇凰岗物流园B区15号 (HN-886)',
-                warehouseChanged: true,
-                previousWarehouseSnapshot: '收货人: Hoang Nam (HN-OLD)\n手机号码: 13922446688\n详细地址: 广西凭祥市旧仓库88号',
-                warehouseChangedTime: '07/12/2026 08:25',
-                exchangeRate: 3650,
-                totalRmb: 180.00,
-                goodsVnd: 657000,
-                serviceFee: 0,
-                isFreeService: true,
-                totalVnd: 657000,
-                billImage: MOCK_IMAGES.bill1,
-                batchNote: 'Em mới đổi qua kho Quảng Châu chị nhé',
-                createdAt: '07/12/2026 08:30',
-                links: [
-                    {
-                        id: 'LNK-201',
-                        url: 'https://item.taobao.com/item.htm?id=819203948576',
-                        productImage: MOCK_IMAGES.product1,
-                        mvd: '75849302918273',
-                        status: 'DA_DAT',
-                        arrivedAtTimestamp: null,
-                        question: '',
-                        adminReply: '',
-                        variants: [
-                            { id: 'VAR-201', name: 'Áo thun trắng - Size XL', image: MOCK_IMAGES.variant2a, qty: 2, priceRmb: 90.00 }
-                        ]
-                    }
-                ]
-            }
-        ];
+        // Dữ liệu khởi tạo sạch 100% (không chứa học viên test hay đơn test)
+        const DEFAULT_STUDENTS = {};
+        const DEFAULT_BATCHES = [];
 
         // --- 2. STATE MANAGEMENT ---
         let state = {
@@ -1272,12 +1112,11 @@
             applyLoginBackground();
 
             const savedStudents = localStorage.getItem(STORAGE_KEYS.STUDENTS);
-            state.students = savedStudents ? JSON.parse(savedStudents) : JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
+            state.students = savedStudents ? JSON.parse(savedStudents) : {};
 
             const savedBatches = localStorage.getItem(STORAGE_KEYS.BATCHES);
-            state.batches = savedBatches ? JSON.parse(savedBatches) : JSON.parse(JSON.stringify(DEFAULT_BATCHES));
+            state.batches = savedBatches ? JSON.parse(savedBatches) : [];
 
-            // Auto-clean completed items older than 30 days
             purgeExpiredCompletedLinks();
             saveAllToStorage();
 
@@ -1293,11 +1132,15 @@
         function applyLoginBackground() {
             const loginEl = document.getElementById('login-screen');
             if (!loginEl) return;
-            const bgUrl = (state.settings.loginBgImage || '14876.jpg').trim();
-            loginEl.style.backgroundImage = `url('${bgUrl}')`;
-            loginEl.style.backgroundSize = 'cover';
-            loginEl.style.backgroundPosition = 'bottom center';
-            loginEl.style.backgroundRepeat = 'no-repeat';
+            const bgUrl = (state.settings.loginBgImage || '').trim();
+            if (bgUrl) {
+                loginEl.style.backgroundImage = `url('${bgUrl}')`;
+                loginEl.style.backgroundSize = 'cover';
+                loginEl.style.backgroundPosition = 'bottom center';
+                loginEl.style.backgroundRepeat = 'no-repeat';
+            } else {
+                loginEl.style.backgroundImage = 'linear-gradient(160deg, #e0f2fe 0%, #fdf2f8 50%, #fef9c3 100%)';
+            }
         }
 
         function purgeExpiredCompletedLinks() {
@@ -1317,17 +1160,6 @@
             localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
             localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(state.students));
             localStorage.setItem(STORAGE_KEYS.BATCHES, JSON.stringify(state.batches));
-        }
-
-        function resetDemoData() {
-            state.settings = { ...DEFAULT_SETTINGS, guideBlocks: JSON.parse(JSON.stringify(DEFAULT_GUIDE_BLOCKS)) };
-            state.students = JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
-            state.batches = JSON.parse(JSON.stringify(DEFAULT_BATCHES));
-            saveAllToStorage();
-            applyLoginBackground();
-            showToast('Đã khôi phục dữ liệu mẫu ban đầu!', 'success');
-            if (state.session?.role === 'admin') renderAdminAll();
-            if (state.session?.role === 'student') renderStudentPortal();
         }
 
         // --- 3. SERVICE FEE CALCULATION LOGIC ---
@@ -1365,7 +1197,7 @@
                     }
                 } catch (err) {
                     console.error('Cloudinary fallback:', err);
-                    showToast('Chuyển sang lưu ảnh gốc chất lượng cao nội bộ!', 'info');
+                    showToast('Chuyển sang lưu ảnh gốc nội bộ!', 'info');
                 }
             }
 
@@ -1862,6 +1694,21 @@
             document.getElementById('summary-total-vnd').textContent = `${formatNumber(totalVnd)} đ`;
         }
 
+        function recalculateBatchTotals(batch) {
+            let totalRmb = 0;
+            batch.links.forEach(l => {
+                l.variants.forEach(v => {
+                    totalRmb += (parseInt(v.qty, 10) || 0) * (parseFloat(v.priceRmb) || 0);
+                });
+            });
+            batch.totalRmb = totalRmb;
+            batch.goodsVnd = Math.round(totalRmb * (batch.exchangeRate || state.settings.rate));
+            if (!batch.isFreeService) {
+                batch.serviceFee = calculateServiceFee(batch.links.length);
+            }
+            batch.totalVnd = batch.goodsVnd + batch.serviceFee;
+        }
+
         // --- Checkout & Upload Single Bill Modal ---
         function openCheckoutModal() {
             const student = state.students[state.session.phone];
@@ -1995,6 +1842,36 @@
             switchStudentSection('active');
         }
 
+        // --- Student Cancel Unordered Link ---
+        function studentCancelUnorderedLink(batchId, linkId) {
+            const batchIdx = state.batches.findIndex(b => b.id === batchId);
+            if (batchIdx === -1) return;
+            const batch = state.batches[batchIdx];
+            const link = batch.links.find(l => l.id === linkId);
+            if (!link) return;
+
+            if (link.status !== 'CHUA_DAT') {
+                showToast('Đơn này Admin đã đặt hàng rồi, vui lòng bấm "Hỏi về đơn này" để nhờ Admin xin hủy với shop TQ!', 'error');
+                return;
+            }
+
+            if (!confirm('Bạn chắc chắn muốn hủy link sản phẩm này? (Vì đơn chưa đặt nên sẽ được hủy ngay và cập nhật lại tổng tiền).')) {
+                return;
+            }
+
+            batch.links = batch.links.filter(l => l.id !== linkId);
+            if (batch.links.length === 0) {
+                state.batches.splice(batchIdx, 1);
+                showToast(`Đã hủy toàn bộ yêu cầu ${batch.id}!`, 'info');
+            } else {
+                recalculateBatchTotals(batch);
+                showToast('Đã hủy link và cập nhật lại tổng tiền yêu cầu!', 'info');
+            }
+
+            saveAllToStorage();
+            renderStudentOrders();
+        }
+
         // --- Student Active Orders & 30-Day Completed History ---
         function renderStudentOrders() {
             const myBatches = state.batches.filter(b => b.studentPhone === state.session.phone);
@@ -2097,9 +1974,16 @@
                                             </div>
                                         </div>
 
-                                        <button onclick="openAskModal('${batch.id}', '${link.id}')" class="text-xs font-semibold text-slate-600 hover:text-pink-600 bg-pink-50/70 hover:bg-pink-100 px-3 py-1.5 rounded-xl border border-pink-100 transition-colors shrink-0">
-                                            <i class="fa-regular fa-comment-dots mr-1"></i> Hỏi về đơn này
-                                        </button>
+                                        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                                            ${link.status === 'CHUA_DAT' ? `
+                                                <button onclick="studentCancelUnorderedLink('${batch.id}', '${link.id}')" class="text-xs font-bold text-rose-600 hover:bg-rose-50 bg-white px-3 py-1.5 rounded-xl border border-rose-200 transition-colors">
+                                                    <i class="fa-solid fa-ban mr-1"></i> Hủy link này
+                                                </button>
+                                            ` : ''}
+                                            <button onclick="openAskModal('${batch.id}', '${link.id}')" class="text-xs font-semibold text-slate-600 hover:text-pink-600 bg-pink-50/70 hover:bg-pink-100 px-3 py-1.5 rounded-xl border border-pink-100 transition-colors">
+                                                <i class="fa-regular fa-comment-dots mr-1"></i> Hỏi về đơn này
+                                            </button>
+                                        </div>
                                     </div>
 
                                     <div class="bg-sky-50/40 rounded-2xl p-2.5 space-y-2 border border-sky-100/70">
@@ -2207,6 +2091,41 @@
             if (tabName === 'settings') loadSystemSettingsForm();
         }
 
+        // Admin Delete Whole Batch or Single Link
+        function adminDeleteBatch(batchId) {
+            const idx = state.batches.findIndex(b => b.id === batchId);
+            if (idx === -1) return;
+            if (!confirm(`Bạn chắc chắn muốn XÓA VĨNH VIỄN toàn bộ yêu cầu ${batchId}? Hành động này không thể hoàn tác.`)) {
+                return;
+            }
+            state.batches.splice(idx, 1);
+            saveAllToStorage();
+            showToast(`Đã xóa yêu cầu ${batchId}!`, 'info');
+            renderAdminOrders();
+        }
+
+        function adminDeleteLink(batchId, linkId) {
+            const batchIdx = state.batches.findIndex(b => b.id === batchId);
+            if (batchIdx === -1) return;
+            const batch = state.batches[batchIdx];
+
+            if (!confirm('Bạn chắc chắn muốn XÓA link sản phẩm này khỏi yêu cầu? (Tổng tiền tệ & phí dịch vụ sẽ tự tính lại).')) {
+                return;
+            }
+
+            batch.links = batch.links.filter(l => l.id !== linkId);
+            if (batch.links.length === 0) {
+                state.batches.splice(batchIdx, 1);
+                showToast(`Đã xóa link cuối cùng và xóa luôn yêu cầu ${batchId}!`, 'info');
+            } else {
+                recalculateBatchTotals(batch);
+                showToast('Đã xóa link sản phẩm và cập nhật lại tổng tiền!', 'info');
+            }
+
+            saveAllToStorage();
+            renderAdminOrders();
+        }
+
         function renderAdminOrders() {
             const query = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
             const clearBtn = document.getElementById('btn-clear-admin-search');
@@ -2257,8 +2176,8 @@
             if (filtered.length === 0) {
                 container.innerHTML = `
                     <div class="bg-white rounded-3xl border border-sky-100 p-12 text-center space-y-2">
-                        <p class="text-base font-bold text-slate-700">Không tìm thấy đơn hàng hoặc Mã vận đơn phù hợp</p>
-                        <p class="text-xs text-slate-400">Thử kiểm tra lại từ khóa hoặc chuyển sang bộ lọc khác nhé.</p>
+                        <p class="text-base font-bold text-slate-700">Chưa có đơn hàng nào ở mục này</p>
+                        <p class="text-xs text-slate-400">Khi học viên gửi yêu cầu đặt hộ, đơn hàng sẽ hiển thị ngay tại đây.</p>
                     </div>
                 `;
                 return;
@@ -2286,11 +2205,16 @@
 
                     <!-- Batch Header -->
                     <div class="p-4 sm:p-5 bg-gradient-to-r from-sky-50/70 via-white to-pink-50/50 border-b border-sky-100 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                        <!-- Student Info -->
+                        <!-- Student Info & Delete Batch -->
                         <div class="lg:col-span-3 space-y-2">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-2.5 py-1 rounded-xl bg-slate-800 text-white font-extrabold text-xs">${batch.id}</span>
-                                <span class="text-xs text-slate-500">${batch.createdAt}</span>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-1 rounded-xl bg-slate-800 text-white font-extrabold text-xs">${batch.id}</span>
+                                    <span class="text-xs text-slate-500">${batch.createdAt}</span>
+                                </div>
+                                <button onclick="adminDeleteBatch('${batch.id}')" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-bold rounded-xl transition-colors" title="Xóa toàn bộ yêu cầu này">
+                                    <i class="fa-solid fa-trash-can mr-1"></i> Xóa yêu cầu
+                                </button>
                             </div>
                             <div class="flex items-center gap-2">
                                 <div class="w-8 h-8 rounded-full bg-pink-100 text-pink-600 font-bold text-xs flex items-center justify-center">
@@ -2326,7 +2250,6 @@
                             <div class="space-y-1.5 flex-1">
                                 <div class="text-xs text-slate-600">Tiền hàng: <b class="text-pink-600">${batch.totalRmb.toFixed(2)} ¥</b> (${formatNumber(batch.goodsVnd)}đ)</div>
                                 
-                                <!-- Admin Direct Service Fee Editor / Free Toggle -->
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="text-[11px] font-semibold text-slate-500">Phí DV:</span>
                                     <input type="number" id="fee-input-${batch.id}" value="${batch.serviceFee}" class="w-20 px-2 py-1 bg-amber-50/60 border border-amber-200 rounded-lg text-xs font-bold text-amber-700">
@@ -2356,9 +2279,14 @@
                                         <div class="flex items-start gap-3">
                                             <img src="${link.productImage}" onclick="openImageModal('${link.productImage}')" class="w-16 h-16 rounded-2xl object-cover border border-pink-100 cursor-zoom-in shrink-0">
                                             <div class="min-w-0 flex-1 space-y-1">
-                                                <div class="flex items-center gap-2">
-                                                    <span class="text-xs font-extrabold text-slate-500">#${lIdx + 1}</span>
-                                                    ${renderStatusBadge(link.status)}
+                                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="text-xs font-extrabold text-slate-500">#${lIdx + 1}</span>
+                                                        ${renderStatusBadge(link.status)}
+                                                    </div>
+                                                    <button onclick="adminDeleteLink('${batch.id}', '${link.id}')" class="text-[11px] font-semibold text-rose-500 hover:bg-rose-50 px-2 py-0.5 rounded-lg transition-colors" title="Xóa link này">
+                                                        <i class="fa-solid fa-trash-can mr-1"></i>Xóa link
+                                                    </button>
                                                 </div>
                                                 <div class="flex items-center gap-2">
                                                     <a href="${link.url}" target="_blank" class="text-xs font-bold text-sky-600 hover:underline truncate max-w-md">
@@ -2792,7 +2720,7 @@
             const list = Object.values(state.students);
 
             if (list.length === 0) {
-                container.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">Chưa có tài khoản học viên nào.</div>`;
+                container.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">Chưa có tài khoản học viên nào. Hãy tạo tài khoản mới ở khung bên trái nhé!</div>`;
                 return;
             }
 
@@ -2827,6 +2755,7 @@
         }
 
         function adminDeleteStudent(phone) {
+            if (!confirm(`Xóa tài khoản học viên SĐT ${phone}?`)) return;
             delete state.students[phone];
             saveAllToStorage();
             document.getElementById('admin-student-count').textContent = Object.keys(state.students).length;
@@ -2854,7 +2783,7 @@
             document.getElementById('cfg-bank-info').value = state.settings.bankInfo;
             document.getElementById('cfg-transfer-prefix').value = state.settings.transferPrefix;
             document.getElementById('cfg-qr-preview').src = state.settings.qrImage || MOCK_IMAGES.qrDefault;
-            document.getElementById('cfg-login-bg').value = state.settings.loginBgImage || '14876.jpg';
+            document.getElementById('cfg-login-bg').value = state.settings.loginBgImage || '';
             document.getElementById('cfg-cloud-name').value = state.settings.cloudName || '';
             document.getElementById('cfg-upload-preset').value = state.settings.uploadPreset || '';
 
@@ -3012,10 +2941,10 @@
         }
 
         function resetDefaultLoginBg() {
-            document.getElementById('cfg-login-bg').value = '14876.jpg';
-            state.settings.loginBgImage = '14876.jpg';
+            document.getElementById('cfg-login-bg').value = '';
+            state.settings.loginBgImage = '';
             applyLoginBackground();
-            showToast('Đã đặt lại ảnh nền đăng nhập mặc định (14876.jpg)!', 'info');
+            showToast('Đã đặt lại nền Pastel dịu nhẹ mặc định!', 'info');
         }
 
         function saveSystemSettings() {
@@ -3038,7 +2967,7 @@
 
             state.settings.bankInfo = document.getElementById('cfg-bank-info').value.trim();
             state.settings.transferPrefix = document.getElementById('cfg-transfer-prefix').value.trim() || 'ORDERHO';
-            state.settings.loginBgImage = document.getElementById('cfg-login-bg').value.trim() || '14876.jpg';
+            state.settings.loginBgImage = document.getElementById('cfg-login-bg').value.trim();
             state.settings.cloudName = document.getElementById('cfg-cloud-name').value.trim();
             state.settings.uploadPreset = document.getElementById('cfg-upload-preset').value.trim();
             state.settings.guideBlocks = JSON.parse(JSON.stringify(state.draftGuideBlocks));
