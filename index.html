@@ -2604,7 +2604,9 @@ async function thongBaoOni(noiDung) {
                 createdAtTimestamp: batch.createdAtTimestamp || Date.now(),
                 updatedAt: Date.now()
             });
-
+await thongBaoOni(
+        `🎓 <b>[WEB HỌC VIÊN - ORDHO]</b> Có đơn/đợt mới!\n- Mã/Tên: ${batch.code || batch.name || batch.id || ""}\n- Học viên: ${batch.studentName || batch.userName || ""}\n- Số link: ${linksList.length}`
+      );
             const CHUNK_SIZE = 4;
             for (let i = 0; i < linksList.length; i += CHUNK_SIZE) {
                 const slice = linksList.slice(i, i + CHUNK_SIZE);
